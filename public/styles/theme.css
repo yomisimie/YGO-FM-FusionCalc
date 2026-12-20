@@ -1,0 +1,633 @@
+/* Shared look for every page: navigation, panels, buttons, game cards and
+   result tiles. Loaded after Bootstrap and home.css, so it wins over both. */
+
+:root {
+    --navy: #1e2337;
+    --navy-light: #2d3454;
+    --gold: #d1a249;
+    --gold-dark: #9c7428;
+    --gold-light: #f3e6c4;
+    --parchment: #fbf8f1;
+    --line: #e6dfcf;
+    --muted: #6b7089;
+    --spell: #2f8f6f;
+    --trap: #8a4b8f;
+    --ritual: #3d6db5;
+    --radius: 12px;
+}
+
+body {
+    color: var(--navy);
+}
+
+/* Navigation */
+
+.site-nav {
+    background: var(--navy);
+    border-bottom: 3px solid var(--gold);
+    padding: 0.4rem 1rem;
+}
+
+.site-nav #logo {
+    height: 2.4em;
+    margin-left: 0 !important;
+}
+
+.site-nav .nav-link {
+    color: rgba(255, 255, 255, 0.8) !important;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 8px;
+}
+
+.site-nav .nav-link:hover {
+    color: #fff !important;
+    background: var(--navy-light);
+}
+
+.site-nav .nav-link.active {
+    color: var(--gold) !important;
+    box-shadow: inset 0 -2px 0 var(--gold);
+    border-radius: 0;
+}
+
+.site-nav .btn-thread {
+    margin-left: 0.5rem;
+    color: var(--gold);
+    background: transparent;
+    border: 1px solid var(--gold);
+}
+
+.site-nav .btn-thread:hover {
+    color: var(--navy);
+    background: var(--gold);
+    border-color: var(--gold);
+}
+
+/* Panels on the tool pages */
+
+.tool-page {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+.panel {
+    background: var(--parchment);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--line);
+}
+
+.panel-kicker {
+    display: block;
+    font-family: var(--jetbrains);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+}
+
+.panel-title {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--navy);
+}
+
+.section-title {
+    font-size: 1.15rem;
+    margin: 1.5rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-title .count {
+    font-size: 0.8rem;
+    font-weight: normal;
+    color: var(--muted);
+    background: var(--line);
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.empty-state {
+    color: var(--muted);
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border: 2px dashed var(--line);
+    border-radius: var(--radius);
+    margin: 0;
+}
+
+/* Inputs and buttons */
+
+.search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.search-row .awesomplete {
+    flex: 1 1 260px;
+}
+
+.awesomplete {
+    display: block;
+}
+
+.awesomplete > input,
+.field-input {
+    width: 100%;
+    padding: 0.55rem 0.85rem;
+    font-size: 1rem;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--navy);
+    margin: 0;
+}
+
+.awesomplete > input:focus,
+.field-input:focus,
+.panel .form-control:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(209, 162, 73, 0.25);
+}
+
+.panel .form-control {
+    border: 2px solid var(--line);
+    border-radius: 10px;
+}
+
+.btn {
+    border-radius: 10px;
+}
+
+.btn-gold {
+    color: var(--navy);
+    background: var(--gold);
+    border-color: var(--gold);
+    font-weight: bold;
+}
+
+.btn-gold:hover,
+.btn-gold:focus {
+    color: var(--navy);
+    background: #ddb262;
+    border-color: #ddb262;
+}
+
+.btn-navy {
+    color: #fff;
+    background: var(--navy);
+    border-color: var(--navy);
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+    color: #fff;
+    background: var(--navy-light);
+    border-color: var(--navy-light);
+}
+
+.btn-quiet {
+    color: var(--navy);
+    background: transparent;
+    border: 2px solid var(--line);
+}
+
+.btn-quiet:hover {
+    color: var(--navy);
+    border-color: var(--gold);
+}
+
+.btn-quiet.danger:hover {
+    color: #b02a37;
+    border-color: #e4a1a8;
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+}
+
+/* Game cards: hand, field and the card shown on the search page */
+
+.zone {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    min-height: 170px;
+    padding: 10px;
+    border-radius: var(--radius);
+    background: #efe9dc;
+    border: 2px solid var(--line);
+}
+
+.zone.field-zone {
+    background: linear-gradient(#3a3320, #2a2416);
+    border-color: #1b170d;
+}
+
+@media (max-width: 991px) {
+    .zone {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .zone {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.field-slot {
+    min-height: 170px;
+    border: 2px dashed rgba(209, 162, 73, 0.35);
+    border-radius: 10px;
+}
+
+.field-slot > .game-card {
+    height: 100%;
+}
+
+.game-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #e0b25c, #c08d34);
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.25),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.15);
+    color: #2a1d06;
+    cursor: grab;
+    transition:
+        box-shadow 0.15s,
+        transform 0.15s;
+}
+
+.game-card:hover {
+    transform: translateY(-2px);
+}
+
+.game-card.spell {
+    background: linear-gradient(160deg, #5fb894, var(--spell));
+    color: #062419;
+}
+
+.game-card.trap {
+    background: linear-gradient(160deg, #b67bba, var(--trap));
+    color: #22082a;
+}
+
+.game-card.ritual {
+    background: linear-gradient(160deg, #7598d3, var(--ritual));
+    color: #061631;
+}
+
+.game-card.highlighted {
+    box-shadow:
+        0 0 0 4px #4ea3ff,
+        0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.game-card-name {
+    font-weight: bold;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    padding-right: 18px; /* Room for the remove button */
+}
+
+.game-card-type {
+    font-size: 0.72rem;
+    opacity: 0.8;
+    margin-bottom: 6px;
+}
+
+.game-card-desc {
+    flex: 1;
+    font-size: 0.72rem;
+    font-style: italic;
+    line-height: 1.3;
+    padding: 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.45);
+    white-space: normal;
+}
+
+.game-card-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-family: var(--jetbrains);
+    font-size: 0.78rem;
+}
+
+.game-card .remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+.game-card .remove:hover {
+    background: #c82333;
+}
+
+.game-card.large {
+    cursor: default;
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 14px;
+}
+
+.game-card.large:hover {
+    transform: none;
+}
+
+.game-card.large .game-card-name {
+    font-size: 1.2rem;
+}
+
+.game-card.large .game-card-type,
+.game-card.large .game-card-desc,
+.game-card.large .game-card-stats {
+    font-size: 0.9rem;
+}
+
+.game-card-extra {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    opacity: 0.85;
+}
+
+/* Result tiles: fusions, equips and chains */
+
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 10px;
+}
+
+.tile {
+    position: relative;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--gold);
+    border-radius: 10px;
+    transition: box-shadow 0.15s;
+}
+
+.tile:hover,
+.tile:focus-within {
+    box-shadow: 0 4px 14px rgba(30, 35, 55, 0.12);
+}
+
+.tile.has-action {
+    padding-right: 84px;
+}
+
+.tile.weaker {
+    opacity: 0.6;
+    border-left-color: #c9c3b4;
+}
+
+.tile.equip {
+    border-left-color: var(--spell);
+}
+
+.tile-inputs {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.tile-inputs .plus,
+.tile-step .arrow {
+    color: var(--gold-dark);
+    font-weight: bold;
+    margin: 0 0.2rem;
+}
+
+.tile-result {
+    font-weight: bold;
+    margin-top: 2px;
+}
+
+.tile-step {
+    font-size: 0.9rem;
+}
+
+.tile-step + .tile-step {
+    margin-top: 2px;
+}
+
+.tile-badges .badge {
+    margin-top: 4px;
+}
+
+.stats {
+    font-family: var(--jetbrains);
+    font-size: 0.8rem;
+    font-weight: normal;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.tile .summon {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+.badge-field {
+    color: #fff;
+    background: #4b5270;
+    font-weight: normal;
+}
+
+/* Tables (deck builder) */
+
+.panel .table {
+    margin-bottom: 0;
+}
+
+.panel .table td,
+.panel .table th {
+    vertical-align: middle;
+    border-color: var(--line);
+}
+
+.panel .table thead th {
+    border-bottom: 2px solid var(--line);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.table-wrap {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+/* Stat tiles (deck builder) */
+
+.stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+}
+
+.stat-tile {
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.stat-tile.main {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.stat-tile.main .stat-label {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.stat-value {
+    font-family: var(--jetbrains);
+    font-size: 1.8rem;
+    line-height: 1.2;
+}
+
+.stat-tile.main .stat-value {
+    color: var(--gold);
+}
+
+.progress {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--line);
+}
+
+.progress-bar {
+    background: var(--gold);
+    transition: width 0.2s;
+}
+
+/* Home page: the deck builder section */
+
+.container-deck-builder {
+    background: var(--gold-light);
+    color: var(--navy);
+}
+
+.deck-builder-title {
+    background: var(--navy);
+    color: var(--gold);
+}
+
+.card-stack {
+    position: relative;
+    height: 280px;
+    max-width: 360px;
+    margin: 2rem auto;
+}
+
+.card-stack span {
+    position: absolute;
+    left: 50%;
+    top: 20px;
+    width: 160px;
+    height: 230px;
+    margin-left: -80px;
+    border-radius: 12px;
+    background: linear-gradient(160deg, #e0b25c, #c08d34);
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.3),
+        inset 0 0 0 6px rgba(0, 0, 0, 0.12);
+}
+
+.card-stack span:nth-child(1) {
+    transform: rotate(-14deg) translateX(-70px);
+    background: linear-gradient(160deg, #5fb894, var(--spell));
+}
+
+.card-stack span:nth-child(2) {
+    transform: rotate(10deg) translateX(70px);
+    background: linear-gradient(160deg, #b67bba, var(--trap));
+}
+
+.card-stack span:nth-child(3) {
+    transform: rotate(-2deg);
+}
+
+/* Footer */
+
+.footer-bottom {
+    background: var(--navy);
+    border-top: 3px solid var(--gold);
+}
+
+/* "Read from game": its buttons sit in the search row, its output below it */
+.search-row .reader {
+    display: contents;
+}
+
+.reader-output {
+    flex: 1 1 100%;
+}
+
+/* Chains have several steps, so they get wider tiles */
+.tile-grid.wide {
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+}
+
+@media (max-width: 576px) {
+    .tile-grid.wide {
+        grid-template-columns: 1fr;
+    }
+}

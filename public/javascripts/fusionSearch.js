@@ -17,40 +17,28 @@ function resultsClear() {
 }
 
 function createDangerMessage(input) {
-    if (!input) {
-        let firstMessage = `<div class="alert alert-danger" role="alert">Please enter a search term</div>`;
-        return firstMessage;
-    } else {
-        let secondMessage = `<div class="alert alert-danger" role="alert">No card for ${input} found</div>`;
-        return secondMessage;
-    }
+    const text = input ? `No card is called "${escapeHtml(input)}".` : "Please enter a card name.";
+    return `<div class="alert alert-danger" role="alert">${text}</div>`;
 }
 
-function createSideCard(card) {
-    let modelCard = `<div class="card ml-1" style="max-width: 540px">
-                    <div class="row no-gutters">
-                    <div class="col">
-                    <div class="card-body">
-                    <h5 class="card-title">${card.Name}</h5>
-                    <p class="card-text">${card.Description}</p>
-                    <p class="card-text"><strong>ATK / DEF:</strong> ${card.Attack} / ${card.Defense}</p>
-                    <p class="card-text"><strong>Type:</strong> ${cardTypes[card.Type]}</p>
-                    <p class="card-text"><strong>Stars:</strong> ${card.Stars}</p>
-                    <p class="card-text"><strong>Password:</strong> ${card.CardCode}</p>
-                    </div>
-                    </div>
-                    </div>
-                  </div>`;
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+}
 
-    if (isMonster(card)) {
-        return modelCard;
-    } else {
-        let notMonsterCard = modelCard.replace(
-            `<p class="card-text"><strong>ATK / DEF:</strong> ${card.Attack} / ${card.Defense}</p>`,
-            ""
-        );
-        return notMonsterCard;
-    }
+// The card, drawn like the cards in the calculator
+function createSideCard(card) {
+    const stats = isMonster(card)
+        ? `<div class="game-card-stats"><span>ATK ${card.Attack}</span><span>DEF ${card.Defense}</span></div>`
+        : "";
+    return `<div class="game-card large ${cardKind(card)}">
+            <div class="game-card-name">${card.Name}</div>
+            <div class="game-card-type">${cardTypes[card.Type]}</div>
+            <div class="game-card-desc">${card.Description}</div>
+            ${stats}
+            <div class="game-card-extra">Stars: ${card.Stars} · Password: ${card.CardCode}</div>
+        </div>`;
 }
 
 // Initialize awesomplete
@@ -65,24 +53,34 @@ $("#cardname").on("awesomplete-selectcomplete", function () {
     searchByName();
 });
 
-// Creates a div for each fusion
-function fusesToHTML(fuselist) {
-    return fuselist
-        .map(function (fusion) {
-            var res = `<div class="card border-dark mb-3" style="max-width: 18rem;">
-            <div class="card-body text-dark"><p class="card-text"><strong>Input:</strong> ${fusion.card1.Name}
-            <p class="card-text"><strong>Input:</strong> ${fusion.card2.Name}`;
-            if (fusion.result) {
-                // Equips and Results don't have a result field
-                res += `<p class="card-text"><strong>Result:</strong> ` + fusion.result.Name;
-                res += " (" + fusion.result.Attack + "/" + fusion.result.Defense + ")";
-            }
-            if (isGlitchFusion(fusion.card1, fusion.card2)) {
-                res += `<p class="card-text"><span class="badge badge-info" title="Only works because of a bug in the game">Glitch fusion</span>`;
-            }
-            return res + `</div></div>`;
-        })
-        .join("");
+// A list of tiles, one for each fusion or equip
+function fusesToHTML(fuselist, kind = "fusion") {
+    const tiles = fuselist.map((fusion) => {
+        const glitch = isGlitchFusion(fusion.card1, fusion.card2)
+            ? `<div class="tile-badges"><span class="badge badge-info" title="Only works because of a bug in the game">Glitch fusion</span></div>`
+            : "";
+        if (kind === "equip") {
+            return `<div class="tile equip"><div class="tile-result">${fusion.card2.Name}</div></div>`;
+        }
+        if (!fusion.result) {
+            // Ways to make a card: just the two cards
+            return `<div class="tile"><div class="tile-result">${fusion.card1.Name}
+                <span class="plus">+</span> ${fusion.card2.Name}</div>${glitch}</div>`;
+        }
+        const stats = isMonster(fusion.result)
+            ? `${fusion.result.Attack} / ${fusion.result.Defense}`
+            : cardTypes[fusion.result.Type];
+        return `<div class="tile">
+                <div class="tile-inputs"><span class="plus">+</span> ${fusion.card2.Name}</div>
+                <div class="tile-result">${fusion.result.Name} <span class="stats">${stats}</span></div>
+                ${glitch}
+            </div>`;
+    });
+    return `<div class="tile-grid">${tiles.join("")}</div>`;
+}
+
+function sectionTitle(text, count) {
+    return `<h3 class="section-title mt-0">${text} <span class="count">${count}</span></h3>`;
 }
 
 function searchByName() {
@@ -108,11 +106,13 @@ function searchByName() {
                 return { card1: card, card2: getCardById(e) };
             });
 
-            outputRight.innerHTML = "<h2 class='text-center my-4'>Can be equiped</h2>";
-            outputRight.innerHTML += fusesToHTML(equips);
+            outputRight.innerHTML =
+                sectionTitle("Can be equipped with", equips.length) +
+                (equips.length ? fusesToHTML(equips, "equip") : `<p class="empty-state">No equips.</p>`);
 
-            outputLeft.innerHTML = "<h2 class='text-center my-4'>Fusions (" + fuses.length + ")</h2>";
-            outputLeft.innerHTML += fusesToHTML(fuses);
+            outputLeft.innerHTML =
+                sectionTitle("Fusions with " + card.Name, fuses.length) +
+                (fuses.length ? fusesToHTML(fuses) : `<p class="empty-state">This card doesn't fuse.</p>`);
         }
     }
 }
@@ -130,13 +130,14 @@ function searchForResult() {
             // Display card beside search bar
             outputCard.innerHTML = createSideCard(card);
 
-            if (resultsList[card.Id].length > 0) {
-                var results = resultsList[card.Id].map((f) => {
-                    return { card1: getCardById(f.card1), card2: getCardById(f.card2) };
-                });
-                outputLeft.innerHTML = "<h2 class='text-center my-4'>Fusions</h2>";
-                outputLeft.innerHTML += fusesToHTML(results);
-            }
+            var results = resultsList[card.Id].map((f) => {
+                return { card1: getCardById(f.card1), card2: getCardById(f.card2) };
+            });
+            outputLeft.innerHTML =
+                sectionTitle("Ways to make " + card.Name, results.length) +
+                (results.length
+                    ? fusesToHTML(results)
+                    : `<p class="empty-state">No fusion makes this card.</p>`);
         }
     }
 }
@@ -156,4 +157,5 @@ searchResultsBtn.onclick = function () {
 resetBtn.onclick = function () {
     resultsClear();
     nameInput.value = "";
+    searchMessage.innerHTML = `<p class="empty-state">Search for a card to see its fusions.</p>`;
 };

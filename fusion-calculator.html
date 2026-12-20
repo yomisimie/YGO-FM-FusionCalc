@@ -20,9 +20,10 @@
         <link rel="stylesheet" type="text/css" href="public/styles/home.css" />
         <link rel="stylesheet" type="text/css" href="public/styles/fusioncustom.css" />
         <link rel="stylesheet" type="text/css" href="public/styles/awesomplete.css" />
+        <link rel="stylesheet" type="text/css" href="public/styles/theme.css" />
     </head>
     <body class="bg-dark d-flex flex-column min-vh-100 polymerization">
-        <header class="navbar navbar-expand-lg navbar-light bg-light flex-column flex-md-row">
+        <header class="navbar navbar-expand-lg navbar-dark site-nav">
             <a class="navbar-brand text-truncate" href="index.html">
                 <img
                     class="img-fluid ml-4"
@@ -40,7 +41,7 @@
                 aria-expanded="false"
                 aria-label="Toggle navigation"
             >
-                <span class="navbar-toggler-icon d-md-none p-0 mx-2 collapsed"></span>
+                <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -49,7 +50,12 @@
                         <a class="nav-link text-dark" href="fusion-search.html">Fusion Search</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" href="fusion-calculator.html">Fusion Calculator</a>
+                        <a
+                            class="nav-link text-dark active"
+                            aria-current="page"
+                            href="fusion-calculator.html"
+                            >Fusion Calculator</a
+                        >
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-dark" href="deck-builder.html">Deck Builder</a>
@@ -70,358 +76,334 @@
             </div>
         </header>
 
-        <main class="container" x-data="calculator" @hand-read="setHand($event.detail)">
-            <section class="row mt-3 rounded-lg bg-light">
-                <div class="col">
-                    <div class="row my-3">
-                        <div class="col">
-                            <h3 class="my-3 text-main">Enter card name</h3>
-                            <div class="hand-input-group">
-                                <input
-                                    type="text"
-                                    id="hand"
-                                    aria-label="Card name"
-                                    x-ref="search"
-                                    @awesomplete-selectcomplete="addFromSearch()"
+        <main class="container tool-page" x-data="calculator" @hand-read="setHand($event.detail)">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <span class="panel-kicker">Fusion calculator</span>
+                        <h1 class="panel-title">Your cards</h1>
+                    </div>
+                    <div>
+                        <button
+                            type="button"
+                            class="btn btn-quiet"
+                            id="undoBtn"
+                            :disabled="history.length === 0"
+                            @click="undo()"
+                        >
+                            Undo
+                        </button>
+                        <button type="button" class="btn btn-quiet danger" id="resetBtn" @click="reset()">
+                            Reset all
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-row">
+                    <input
+                        type="text"
+                        id="hand"
+                        aria-label="Card name"
+                        placeholder="Type a card name to add it to your hand"
+                        x-ref="search"
+                        @awesomplete-selectcomplete="addFromSearch()"
+                    />
+                    <div id="handReader" class="reader" x-data="handReader" x-show="supported">
+                        <button
+                            type="button"
+                            class="btn btn-navy"
+                            id="readBtn"
+                            :disabled="busy"
+                            @click="read()"
+                        >
+                            Read from game
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-link"
+                            x-show="sharing"
+                            :disabled="busy"
+                            @click="read(true)"
+                        >
+                            Choose another window
+                        </button>
+                        <div class="reader-output" x-show="message || seen || slots.length > 0">
+                            <p class="mb-0 hint" role="status" x-show="message" x-text="message"></p>
+                            <div class="mt-2" id="readFailed" x-show="seen">
+                                <p class="mb-1">
+                                    This is what the page could see.
+                                    <a :href="seen" download="game-window.png">Save this picture</a>
+                                </p>
+                                <img
+                                    class="img-fluid border"
+                                    :src="seen"
+                                    alt="Captured window"
+                                    style="max-height: 300px"
                                 />
                             </div>
-                            <div id="handReader" class="mt-3" x-data="handReader" x-show="supported">
+                            <div class="mt-3" id="readResult" x-show="slots.length > 0">
+                                <p>
+                                    Check the cards, then use them as your hand. Clear a name to leave that
+                                    card out.
+                                </p>
+                                <div class="grid">
+                                    <template x-for="(slot, i) in slots" :key="i">
+                                        <div class="read-slot" :class="{ unsure: !slot.sure }">
+                                            <img class="w-100" :src="slot.picture" alt="" />
+                                            <input
+                                                type="text"
+                                                :aria-label="'Card ' + (i + 1)"
+                                                x-model="slot.name"
+                                                x-init="createCardSearch($el)"
+                                                @awesomplete-selectcomplete="slot.name = $el.value"
+                                                @input="slot.sure = true"
+                                            />
+                                            <small x-show="!isValid(slot)">No card has this name</small>
+                                            <small
+                                                x-show="isValid(slot) && !slot.sure"
+                                                x-text="slot.name ? 'Not sure, please check' : 'No card recognised'"
+                                            ></small>
+                                        </div>
+                                    </template>
+                                </div>
                                 <button
                                     type="button"
-                                    class="btn btn-primary"
-                                    id="readBtn"
-                                    :disabled="busy"
-                                    @click="read()"
+                                    class="btn btn-gold mt-3"
+                                    id="useHandBtn"
+                                    :disabled="!canConfirm()"
+                                    @click="confirm()"
                                 >
-                                    Read from game
+                                    Use as my hand
                                 </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-link"
-                                    x-show="sharing"
-                                    :disabled="busy"
-                                    @click="read(true)"
-                                >
-                                    Choose another window
+                                <button type="button" class="btn btn-quiet mt-3" @click="cancel()">
+                                    Cancel
                                 </button>
-                                <p class="mt-2 mb-0" role="status" x-show="message" x-text="message"></p>
-                                <div class="mt-2" id="readFailed" x-show="seen">
-                                    <p class="mb-1">
-                                        This is what the page could see.
-                                        <a :href="seen" download="game-window.png">Save this picture</a>
-                                    </p>
-                                    <img
-                                        class="img-fluid border"
-                                        :src="seen"
-                                        alt="Captured window"
-                                        style="max-height: 300px"
-                                    />
-                                </div>
-                                <div class="mt-3" id="readResult" x-show="slots.length > 0">
-                                    <p>
-                                        Check the cards, then use them as your hand. Clear a name to leave
-                                        that card out.
-                                    </p>
-                                    <div class="grid">
-                                        <template x-for="(slot, i) in slots" :key="i">
-                                            <div class="read-slot" :class="{ unsure: !slot.sure }">
-                                                <img class="w-100" :src="slot.picture" alt="" />
-                                                <input
-                                                    type="text"
-                                                    :aria-label="'Card ' + (i + 1)"
-                                                    x-model="slot.name"
-                                                    x-init="createCardSearch($el)"
-                                                    @awesomplete-selectcomplete="slot.name = $el.value"
-                                                    @input="slot.sure = true"
-                                                />
-                                                <small x-show="!isValid(slot)">No card has this name</small>
-                                                <small
-                                                    x-show="isValid(slot) && !slot.sure"
-                                                    x-text="slot.name ? 'Not sure, please check' : 'No card recognised'"
-                                                ></small>
-                                            </div>
-                                        </template>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        class="btn btn-success mt-3"
-                                        id="useHandBtn"
-                                        :disabled="!canConfirm()"
-                                        @click="confirm()"
-                                    >
-                                        Use as my hand
-                                    </button>
-                                    <button type="button" class="btn btn-secondary mt-3" @click="cancel()">
-                                        Cancel
-                                    </button>
-                                </div>
                             </div>
-                            <br />
-                            <h3>Cards in hand</h3>
-                            <div id="cardsHand" class="grid cardHolder" x-ref="hand">
-                                <template x-for="entry in hand" :key="entry.uid">
-                                    <div
-                                        class="jumbotron card position-relative px-2 py-2 pb-4"
-                                        :class="{ highlighted: highlighted.includes(entry.uid) }"
-                                    >
-                                        <div class="w-100" x-text="entry.card.Name"></div>
-                                        <div class="w-100">
-                                            <small x-text="'[' + cardTypes[entry.card.Type] + ']'"></small>
-                                        </div>
-                                        <div class="desc text-justify">
-                                            <small><em x-text="entry.card.Description"></em></small>
-                                        </div>
-                                        <template x-if="isMonster(entry.card)">
-                                            <div
-                                                class="row position-absolute bottom-0 left-0 w-100 px-3 m-0 power"
-                                            >
-                                                <div
-                                                    class="col px-0"
-                                                    x-text="'🗡️ ' + entry.card.Attack"
-                                                ></div>
-                                                <div
-                                                    class="text-right col px-0"
-                                                    x-text="'🛡️ ' + entry.card.Defense"
-                                                ></div>
-                                            </div>
-                                        </template>
-                                        <button
-                                            type="button"
-                                            class="remove"
-                                            title="Remove card"
-                                            :aria-label="'Remove ' + entry.card.Name"
-                                            @click="removeCard(entry)"
-                                        >
-                                            X
-                                        </button>
-                                    </div>
-                                </template>
-                            </div>
-                            <br />
-                            <h3>Monsters on field</h3>
-                            <div id="cardBoard" class="grid cardHolder">
-                                <template x-for="(entry, slot) in field" :key="slot">
-                                    <div class="field-slot" :data-slot="slot" x-init="makeSortable($el)">
-                                        <template x-if="entry">
-                                            <div
-                                                class="jumbotron card position-relative px-2 py-2 pb-4"
-                                                :class="{ highlighted: highlighted.includes(entry.uid) }"
-                                            >
-                                                <div class="w-100" x-text="entry.card.Name"></div>
-                                                <div class="w-100">
-                                                    <small
-                                                        x-text="'[' + cardTypes[entry.card.Type] + ']'"
-                                                    ></small>
-                                                </div>
-                                                <div class="desc text-justify">
-                                                    <small><em x-text="entry.card.Description"></em></small>
-                                                </div>
-                                                <template x-if="isMonster(entry.card)">
-                                                    <div
-                                                        class="row position-absolute bottom-0 left-0 w-100 px-3 m-0 power"
-                                                    >
-                                                        <div
-                                                            class="col px-0"
-                                                            x-text="'🗡️ ' + entry.card.Attack"
-                                                        ></div>
-                                                        <div
-                                                            class="text-right col px-0"
-                                                            x-text="'🛡️ ' + entry.card.Defense"
-                                                        ></div>
-                                                    </div>
-                                                </template>
-                                                <button
-                                                    type="button"
-                                                    class="remove"
-                                                    title="Remove card"
-                                                    :aria-label="'Remove ' + entry.card.Name"
-                                                    @click="removeCard(entry)"
-                                                >
-                                                    X
-                                                </button>
-                                            </div>
-                                        </template>
-                                    </div>
-                                </template>
-                            </div>
-                            <br />
-                            <button
-                                type="button"
-                                class="btn btn-secondary mt-4"
-                                id="undoBtn"
-                                :disabled="history.length === 0"
-                                @click="undo()"
-                            >
-                                Undo
-                            </button>
-                            <button type="button" class="btn btn-danger mt-4" id="resetBtn" @click="reset()">
-                                Reset All
-                            </button>
                         </div>
                     </div>
                 </div>
+
+                <h2 class="section-title">Hand <span class="count" x-text="hand.length + ' / 5'"></span></h2>
+                <div id="cardsHand" class="zone" x-ref="hand">
+                    <template x-for="entry in hand" :key="entry.uid">
+                        <div
+                            class="card game-card"
+                            :class="[cardKind(entry.card), { highlighted: highlighted.includes(entry.uid) }]"
+                        >
+                            <div class="game-card-name" x-text="entry.card.Name"></div>
+                            <div class="game-card-type" x-text="cardTypes[entry.card.Type]"></div>
+                            <div class="game-card-desc" x-text="entry.card.Description"></div>
+                            <div class="game-card-stats" x-show="isMonster(entry.card)">
+                                <span x-text="'ATK ' + entry.card.Attack"></span>
+                                <span x-text="'DEF ' + entry.card.Defense"></span>
+                            </div>
+                            <button
+                                type="button"
+                                class="remove"
+                                title="Remove card"
+                                :aria-label="'Remove ' + entry.card.Name"
+                                @click="removeCard(entry)"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    </template>
+                </div>
+
+                <h2 class="section-title">
+                    Field <span class="count" x-text="fieldMonsters.length + ' / 5'"></span>
+                </h2>
+                <div id="cardBoard" class="zone field-zone">
+                    <template x-for="(entry, slot) in field" :key="slot">
+                        <div class="field-slot" :data-slot="slot" x-init="makeSortable($el)">
+                            <template x-if="entry">
+                                <div
+                                    class="card game-card"
+                                    :class="[cardKind(entry.card), { highlighted: highlighted.includes(entry.uid) }]"
+                                >
+                                    <div class="game-card-name" x-text="entry.card.Name"></div>
+                                    <div class="game-card-type" x-text="cardTypes[entry.card.Type]"></div>
+                                    <div class="game-card-desc" x-text="entry.card.Description"></div>
+                                    <div class="game-card-stats" x-show="isMonster(entry.card)">
+                                        <span x-text="'ATK ' + entry.card.Attack"></span>
+                                        <span x-text="'DEF ' + entry.card.Defense"></span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="remove"
+                                        title="Remove card"
+                                        :aria-label="'Remove ' + entry.card.Name"
+                                        @click="removeCard(entry)"
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+                <p class="hint mt-2 mb-0">Drag cards between your hand and the field to move them.</p>
             </section>
 
-            <section class="row rounded-lg mt-4 bg-light">
-                <div class="col">
-                    <h4 class="text-center my-4 text-main">RESULTS</h4>
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <span class="panel-kicker">What you can play</span>
+                        <h2 class="panel-title">Results</h2>
+                    </div>
+                </div>
 
-                    <div id="outputareachains" x-show="chains.length > 0">
-                        <h2>Fusion chains:</h2>
-                        <p>
-                            Play the cards in this order. A monster on the field can only start a chain,
-                            since the game fuses it with the first card you pick from your hand.
-                        </p>
+                <p class="empty-state" x-show="hand.length === 0">
+                    Add cards to your hand to see the fusions and equips they make.
+                </p>
+
+                <div id="outputareachains" x-show="chains.length > 0">
+                    <h3 class="section-title mt-0">
+                        Fusion chains <span class="count" x-text="chains.length"></span>
+                    </h3>
+                    <p class="hint">
+                        Play the cards in this order. A monster on the field can only start a chain, since
+                        the game fuses it with the first card you pick from your hand.
+                    </p>
+                    <div class="tile-grid wide">
                         <template
                             x-for="chain in chains"
                             :key="chain.inputs.map((entry) => entry.uid).join()"
                         >
                             <div
-                                class="fusion"
+                                class="tile has-action"
                                 @mouseenter="highlight(chain.inputs)"
                                 @mouseleave="highlight([])"
                                 @focusin="highlight(chain.inputs)"
                                 @focusout="highlight([])"
                             >
                                 <template x-for="(step, i) in chain.steps" :key="i">
-                                    <div>
+                                    <div class="tile-step">
                                         <span
                                             x-text="i === 0 ? chain.inputs[0].card.Name : chain.steps[i - 1].Name"
                                         ></span>
                                         <span
-                                            class="badge badge-secondary"
+                                            class="badge badge-field"
                                             x-show="i === 0 && isOnField(chain.inputs[0])"
                                             >on field</span
                                         >
-                                        + <span x-text="chain.inputs[i + 1].card.Name"></span> →
+                                        <span class="plus">+</span>
+                                        <span x-text="chain.inputs[i + 1].card.Name"></span>
+                                        <span class="arrow">→</span>
                                         <strong x-text="step.Name"></strong>
                                         <span
                                             class="badge badge-info"
                                             title="Only works because of a bug in the game"
                                             x-show="isGlitchFusion(i === 0 ? chain.inputs[0].card : chain.steps[i - 1], chain.inputs[i + 1].card)"
-                                            >Glitch fusion</span
+                                            >Glitch</span
                                         >
                                     </div>
                                 </template>
-                                <div>
-                                    <span class="mr-3" x-text="'🗡️ ' + chain.result.Attack"></span>
-                                    <span x-text="'🛡️ ' + chain.result.Defense"></span>
-                                </div>
+                                <div
+                                    class="stats mt-1"
+                                    x-text="chain.result.Attack + ' / ' + chain.result.Defense"
+                                ></div>
                                 <button
                                     type="button"
-                                    class="summon"
+                                    class="btn btn-gold summon"
                                     title="Summon fusion"
                                     :aria-label="'Summon ' + chain.result.Name"
                                     @click="summon(chain)"
                                 >
-                                    🌟
+                                    Summon
                                 </button>
                             </div>
                         </template>
                     </div>
+                </div>
 
-                    <div class="row">
-                        <div class="col-sm">
-                            <div id="outputarealeft">
-                                <h2 class="center">Fusions:</h2>
-                                <div class="inner">
-                                    <template
-                                        x-for="fusion in fusions"
-                                        :key="fusion.inputs.map((entry) => entry.uid).join()"
-                                    >
-                                        <div
-                                            class="fusion"
-                                            :class="{ weaker: isWeaker(fusion) }"
-                                            @mouseenter="highlight(fusion.inputs)"
-                                            @mouseleave="highlight([])"
-                                            @focusin="highlight(fusion.inputs)"
-                                            @focusout="highlight([])"
+                <div class="row" x-show="hand.length > 0">
+                    <div class="col-lg-8" id="outputarealeft">
+                        <h3 class="section-title">
+                            Fusions <span class="count" x-text="fusions.length"></span>
+                        </h3>
+                        <p class="empty-state" x-show="fusions.length === 0">None of these cards fuse.</p>
+                        <div class="tile-grid">
+                            <template
+                                x-for="fusion in fusions"
+                                :key="fusion.inputs.map((entry) => entry.uid).join()"
+                            >
+                                <div
+                                    class="tile has-action"
+                                    :class="{ weaker: isWeaker(fusion) }"
+                                    @mouseenter="highlight(fusion.inputs)"
+                                    @mouseleave="highlight([])"
+                                    @focusin="highlight(fusion.inputs)"
+                                    @focusout="highlight([])"
+                                >
+                                    <div class="tile-inputs">
+                                        <span x-text="fusion.inputs[0].card.Name"></span>
+                                        <span class="badge badge-field" x-show="isOnField(fusion.inputs[0])"
+                                            >on field</span
                                         >
-                                            <template x-for="entry in fusion.inputs" :key="entry.uid">
-                                                <div>
-                                                    <strong>Input:</strong>
-                                                    <span x-text="entry.card.Name"></span>
-                                                    <span
-                                                        class="badge badge-secondary"
-                                                        x-show="isOnField(entry)"
-                                                        >on field</span
-                                                    >
-                                                </div>
-                                            </template>
-                                            <div>
-                                                <strong>Result:</strong>
-                                                <span x-text="fusion.result.Name"></span>
-                                                <span
-                                                    x-show="!isMonster(fusion.result)"
-                                                    x-text="'[' + cardTypes[fusion.result.Type] + ']'"
-                                                ></span>
-                                            </div>
-                                            <div x-show="isMonster(fusion.result)">
-                                                <span
-                                                    class="mr-3"
-                                                    x-text="'🗡️ ' + fusion.result.Attack"
-                                                ></span>
-                                                <span x-text="'🛡️ ' + fusion.result.Defense"></span>
-                                            </div>
-                                            <div
-                                                x-show="isGlitchFusion(fusion.inputs[0].card, fusion.inputs[1].card)"
-                                            >
-                                                <span
-                                                    class="badge badge-info"
-                                                    title="Only works because of a bug in the game"
-                                                    >Glitch fusion</span
-                                                >
-                                            </div>
-                                            <div x-show="isWeaker(fusion)">
-                                                <span class="badge badge-warning"
-                                                    >Weaker than a card used</span
-                                                >
-                                            </div>
-                                            <button
-                                                type="button"
-                                                class="summon"
-                                                title="Summon fusion"
-                                                :aria-label="'Summon ' + fusion.result.Name"
-                                                @click="summon(fusion)"
-                                            >
-                                                🌟
-                                            </button>
-                                        </div>
-                                    </template>
+                                        <span class="plus">+</span>
+                                        <span x-text="fusion.inputs[1].card.Name"></span>
+                                    </div>
+                                    <div class="tile-result">
+                                        <span x-text="fusion.result.Name"></span>
+                                        <span
+                                            class="stats"
+                                            x-text="isMonster(fusion.result) ? fusion.result.Attack + ' / ' + fusion.result.Defense : cardTypes[fusion.result.Type]"
+                                        ></span>
+                                    </div>
+                                    <div class="tile-badges">
+                                        <span
+                                            class="badge badge-info"
+                                            title="Only works because of a bug in the game"
+                                            x-show="isGlitchFusion(fusion.inputs[0].card, fusion.inputs[1].card)"
+                                            >Glitch fusion</span
+                                        >
+                                        <span class="badge badge-warning" x-show="isWeaker(fusion)"
+                                            >Weaker than a card used</span
+                                        >
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-gold summon"
+                                        title="Summon fusion"
+                                        :aria-label="'Summon ' + fusion.result.Name"
+                                        @click="summon(fusion)"
+                                    >
+                                        Summon
+                                    </button>
                                 </div>
-                            </div>
+                            </template>
                         </div>
+                    </div>
 
-                        <div class="col-sm">
-                            <div id="outputarearight">
-                                <h2 class="center">Equips:</h2>
-                                <div class="inner">
-                                    <template
-                                        x-for="equip in equips"
-                                        :key="equip.inputs.map((entry) => entry.uid).join()"
-                                    >
-                                        <div
-                                            class="fusion"
-                                            @mouseenter="highlight(equip.inputs)"
-                                            @mouseleave="highlight([])"
-                                            @focusin="highlight(equip.inputs)"
-                                            @focusout="highlight([])"
+                    <div class="col-lg-4" id="outputarearight">
+                        <h3 class="section-title">
+                            Equips <span class="count" x-text="equips.length"></span>
+                        </h3>
+                        <p class="empty-state" x-show="equips.length === 0">No equips for these cards.</p>
+                        <div class="tile-grid">
+                            <template
+                                x-for="equip in equips"
+                                :key="equip.inputs.map((entry) => entry.uid).join()"
+                            >
+                                <div
+                                    class="tile equip"
+                                    @mouseenter="highlight(equip.inputs)"
+                                    @mouseleave="highlight([])"
+                                    @focusin="highlight(equip.inputs)"
+                                    @focusout="highlight([])"
+                                >
+                                    <div class="tile-result">
+                                        <span x-text="equip.inputs[0].card.Name"></span>
+                                        <span class="badge badge-field" x-show="isOnField(equip.inputs[0])"
+                                            >on field</span
                                         >
-                                            <template x-for="entry in equip.inputs" :key="entry.uid">
-                                                <div>
-                                                    <strong>Input:</strong>
-                                                    <span x-text="entry.card.Name"></span>
-                                                    <span
-                                                        class="badge badge-secondary"
-                                                        x-show="isOnField(entry)"
-                                                        >on field</span
-                                                    >
-                                                </div>
-                                            </template>
-                                        </div>
-                                    </template>
+                                    </div>
+                                    <div class="tile-inputs">
+                                        equipped with <span x-text="equip.inputs[1].card.Name"></span>
+                                    </div>
                                 </div>
-                            </div>
+                            </template>
                         </div>
                     </div>
                 </div>
@@ -443,9 +425,6 @@
                             alt="millennium-pendant"
                         />
                     </a>
-                    <p class="my-3 text-white d-inline">
-                        Yu-Gi-Oh! Forbiden Memories Fusion Calculator © 2020
-                    </p>
                     <a
                         class="d-inline m-0 p-0"
                         href="https://github.com/Solumin/YGO-FM-FusionCalc"

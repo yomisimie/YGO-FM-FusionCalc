@@ -19,10 +19,11 @@
         <link rel="stylesheet" type="text/css" href="public/styles/bootstrap.min.css" />
         <link rel="stylesheet" type="text/css" href="public/styles/home.css" />
         <link rel="stylesheet" type="text/css" href="public/styles/awesomplete.css" />
+        <link rel="stylesheet" type="text/css" href="public/styles/theme.css" />
     </head>
 
     <body class="bg-dark d-flex flex-column min-vh-100 polymerization">
-        <header class="navbar navbar-expand-lg navbar-light bg-light flex-column flex-md-row">
+        <header class="navbar navbar-expand-lg navbar-dark site-nav">
             <a class="navbar-brand text-truncate" href="index.html">
                 <img
                     class="img-fluid ml-4"
@@ -40,13 +41,15 @@
                 aria-expanded="false"
                 aria-label="Toggle navigation"
             >
-                <span class="navbar-toggler-icon d-md-none p-0 mx-2 collapsed"></span>
+                <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav ml-auto">
                     <li class="nav-item">
-                        <a class="nav-link text-dark" href="fusion-search.html">Fusion Search</a>
+                        <a class="nav-link text-dark active" aria-current="page" href="fusion-search.html"
+                            >Fusion Search</a
+                        >
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-dark" href="fusion-calculator.html">Fusion Calculator</a>
@@ -69,55 +72,49 @@
                 </ul>
             </div>
         </header>
-        <main class="container">
-            <section class="row mt-3 rounded-lg bg-light">
-                <div class="col">
-                    <h2 class="text-main my-5 text-center">SEARCH</h2>
-                    <div class="row my-3">
-                        <div class="col-sm-8 offset-sm-1 col-md-5 offset-md-1 d-flex flex-column">
-                            <p>Type the card name</p>
-                            <input class="w-100" type="text" id="cardname" />
-
-                            <div class="btn-group my-5" role="group">
-                                <button type="button" class="btn btn-outline-success" id="search-name-btn">
-                                    Search by Name
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="btn btn-outline-success"
-                                    id="search-results-btn"
-                                >
-                                    Search by Result
-                                </button>
-
-                                <button type="button" class="btn btn-danger" id="reset-btn">
-                                    Reset All
-                                </button>
-                            </div>
+        <main class="container tool-page">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <span class="panel-kicker">Fusion search</span>
+                        <h1 class="panel-title">Look up a card</h1>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-7">
+                        <label for="cardname" class="hint">Card name</label>
+                        <input type="text" id="cardname" placeholder="Type a card name" />
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-gold" id="search-name-btn">
+                                Fusions with this card
+                            </button>
+                            <button type="button" class="btn btn-navy" id="search-results-btn">
+                                Ways to make this card
+                            </button>
+                            <button type="button" class="btn btn-quiet danger" id="reset-btn">Clear</button>
                         </div>
-                        <div
-                            class="col-sm-10 offset-sm-1 col-md-4 offset-md-1 d-flex justify-content-center"
-                        >
-                            <div id="outputcard"></div>
-                        </div>
+                        <p class="hint mt-3 mb-0">
+                            "Fusions with this card" lists what it makes with every other card. "Ways to make
+                            this card" lists the pairs that fuse into it.
+                        </p>
+                    </div>
+                    <div class="col-md-5 mt-4 mt-md-0">
+                        <div id="outputcard"></div>
                     </div>
                 </div>
             </section>
 
-            <section class="row rounded-lg my-4 bg-light">
-                <div class="col text-center my-4">
-                    <h3 class="text-main my-4">RESULTS</h3>
-                    <span id="search-msg"></span>
-
-                    <div class="row">
-                        <div class="col-sm d-flex justify-content-center">
-                            <div id="output-area-left"></div>
-                        </div>
-                        <div class="col-sm d-flex justify-content-center">
-                            <div id="output-area-right"></div>
-                        </div>
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <span class="panel-kicker">Search results</span>
+                        <h2 class="panel-title">Results</h2>
                     </div>
+                </div>
+                <div id="search-msg"><p class="empty-state">Search for a card to see its fusions.</p></div>
+                <div class="row">
+                    <div class="col-lg-8" id="output-area-left"></div>
+                    <div class="col-lg-4" id="output-area-right"></div>
                 </div>
             </section>
         </main>
@@ -137,9 +134,6 @@
                             alt="millennium-pendant"
                         />
                     </a>
-                    <p class="my-3 text-white d-inline">
-                        Yu-Gi-Oh! Forbiden Memories Fusion Calculator © 2020
-                    </p>
                     <a
                         class="d-inline m-0 p-0"
                         href="https://github.com/Solumin/YGO-FM-FusionCalc"

@@ -12,8 +12,8 @@ body {
 
 .polymerization {
     width: 100%;
-    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
-        url("../images/fusion_background.jpg");
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("../images/fusion_background.jpg");
     background-repeat: repeat-y;
     background-position: center;
     background-size: cover;
@@ -82,7 +82,10 @@ body {
 }
 
 .cover-playstation:hover {
-    box-shadow: 0px 1px 0px #00a8e7, 0px 0px 5px 0px #00a8e7, 0px 0px 1px 0px #00a8e7;
+    box-shadow:
+        0px 1px 0px #00a8e7,
+        0px 0px 5px 0px #00a8e7,
+        0px 0px 1px 0px #00a8e7;
 }
 
 #reset-btn {
@@ -195,58 +198,4 @@ body {
     .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-}
-.fusion {
-    position: relative;
-}
-.fusion .summon {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    transform: translateY(-50%) translateX(-10px);
-    cursor: pointer;
-    font-size: 2rem;
-    padding: 0;
-    border: 0;
-    background: none;
-}
-.jumbotron .remove {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 0;
-    border: 0;
-    background: red;
-    border-radius: 100%;
-    width: 20px;
-    height: 20px;
-    text-align: center;
-    line-height: 20px;
-    color: #fff;
-    font-weight: bold;
-    cursor: pointer;
-}
-.cardHolder {
-    width: 100%;
-    min-height: 150px;
-    background-color: #f5f5f5;
-    border: 2px solid #a5a5a5;
-    padding: 5px;
-}
-.cardHolder .jumbotron {
-    background: #d1a249;
-    margin-top: 0;
-    margin-bottom: 0;
-}
-.cardHolder .jumbotron.highlighted {
-    box-shadow: 0 0 0 4px #337ab7;
-}
-.cardHolder .jumbotron .desc {
-    padding: 5px;
-    margin-bottom: 5px;
-    background: #e0c186;
-    border: 2px inset;
-}
-.cardHolder .jumbotron .power {
-    border-top: 1px solid #000;
 }

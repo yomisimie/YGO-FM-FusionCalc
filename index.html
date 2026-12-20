@@ -17,10 +17,11 @@
         <link rel="stylesheet" type="text/css" href="public/styles/normalize.css" />
         <link rel="stylesheet" type="text/css" href="public/styles/bootstrap.min.css" />
         <link rel="stylesheet" type="text/css" href="public/styles/home.css" />
+        <link rel="stylesheet" type="text/css" href="public/styles/theme.css" />
     </head>
 
     <body class="d-flex flex-column min-vh-100">
-        <header class="navbar navbar-expand-lg navbar-light bg-light flex-column flex-md-row">
+        <header class="navbar navbar-expand-lg navbar-dark site-nav">
             <a class="navbar-brand text-truncate" href="index.html">
                 <img
                     class="img-fluid ml-4"
@@ -38,7 +39,7 @@
                 aria-expanded="false"
                 aria-label="Toggle navigation"
             >
-                <span class="navbar-toggler-icon d-md-none p-0 mx-2 collapsed"></span>
+                <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -151,6 +152,27 @@
                     />
                 </div>
             </section>
+            <section class="row container-deck-builder">
+                <div class="col col-lg-5 offset-lg-1 my-4 d-flex flex-column">
+                    <h2 class="d-inline-flex text-main my-4">
+                        <span class="deck-builder-title">Deck Builder</span>
+                    </h2>
+
+                    <p class="h3 my-5 text-subtext">
+                        Enter the cards you own and get the 40 card deck whose opening hands fuse into the
+                        strongest monsters.
+                    </p>
+
+                    <div class="d-flex flex-column flex-md-row">
+                        <a href="deck-builder.html" class="btn btn-lg btn-navy mb-3 mx-md-4"
+                            >Visit Deck Builder</a
+                        >
+                    </div>
+                </div>
+                <div class="col col-lg-5 offset-lg-1 my-4 d-none d-md-block" aria-hidden="true">
+                    <div class="card-stack"><span></span><span></span><span></span></div>
+                </div>
+            </section>
             <section class="row container-about">
                 <div class="col col-lg-5 offset-lg-1 my-4">
                     <h2 class="text-main my-4"><span class="about-title">About</span></h2>
@@ -192,9 +214,6 @@
                             alt="millennium-pendant"
                         />
                     </a>
-                    <p class="my-3 text-white d-inline">
-                        Yu-Gi-Oh! Forbiden Memories Fusion Calculator © 2020
-                    </p>
                     <a
                         class="d-inline m-0 p-0"
                         href="https://github.com/Solumin/YGO-FM-FusionCalc"

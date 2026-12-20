@@ -175,7 +175,7 @@ document.addEventListener("alpine:init", () => {
         },
 
         attackText(card) {
-            return isMonster(card) ? "🗡️ " + card.Attack + " 🛡️ " + card.Defense : cardTypes[card.Type];
+            return isMonster(card) ? card.Attack + " / " + card.Defense : cardTypes[card.Type];
         },
     }));
 });

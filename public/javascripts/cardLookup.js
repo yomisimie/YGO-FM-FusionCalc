@@ -17,6 +17,12 @@ function isMonster(card) {
     return card.Type < 20;
 }
 
+// The kind of card, which sets its colour: monster, spell (magic and equip),
+// trap or ritual
+function cardKind(card) {
+    return { 20: "spell", 21: "trap", 22: "ritual", 23: "spell" }[card.Type] || "monster";
+}
+
 var fusionMaps = [];
 
 // Returns the { card, result, glitch } entry for two cards, or undefined

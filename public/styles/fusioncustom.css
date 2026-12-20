@@ -1,18 +1,3 @@
-.fusion {
-    padding: 6px 56px 6px 6px; /* Leaves room for the summon button */
-    margin: 20px;
-    border: 1px dotted #337ab7;
-    border-radius: 10px;
-}
-
-.fusion.weaker {
-    opacity: 0.65;
-}
-
-.hand-input-group input {
-    margin: 2px;
-}
-
 .read-slot input {
     width: 100%;
 }
@@ -25,6 +10,8 @@
     border-color: #ffc107;
 }
 
+/* Deck builder */
+
 .collection-list {
     max-height: 480px;
     overflow-y: auto;
@@ -33,21 +20,46 @@
 .collection-list thead th {
     position: sticky;
     top: 0;
-    background: #f8f9fa;
+    z-index: 1;
+    background: #fff;
 }
 
 .copies {
     display: inline-block;
     min-width: 2em;
+    font-family: var(--jetbrains);
 }
 
-/* One monster zone on the field */
-.field-slot {
-    min-height: 150px;
-    border: 2px dashed #c8c8c8;
-    border-radius: 4px;
+.copies-cell {
+    width: 3em;
+    font-family: var(--jetbrains);
+    color: var(--gold-dark);
 }
 
-.field-slot > .card {
-    height: 100%;
+.btn.step {
+    width: 28px;
+    padding: 0;
+    line-height: 24px;
+}
+
+/* A dot in the colour of the card's kind */
+.kind-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+}
+
+.kind-dot.spell {
+    background: var(--spell);
+}
+
+.kind-dot.trap {
+    background: var(--trap);
+}
+
+.kind-dot.ritual {
+    background: var(--ritual);
 }
