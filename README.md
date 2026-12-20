@@ -54,8 +54,9 @@ opening hands make the strongest monsters.
 -   The builder draws thousands of random 5 card hands, works out the strongest
     monster each can make by playing or fusing its cards, and keeps the cards
     that raise the average most. It shows the deck, the fusions in it, and how
-    much stronger it is than your 40 strongest cards alone. Equips and magic
-    cards are not counted yet.
+    much stronger it is than your 40 strongest cards alone. Equips in the hand
+    add to the monster they fit (500 attack, 1000 for Megamorph); other magic
+    cards and traps are not counted yet.
 
 ### What's Next?
 
@@ -82,7 +83,7 @@ opening hands make the strongest monsters.
 -   [x] Drop a card onto another to play them together
 -   [x] Highlight the cards a hovered card combines with
 -   [x] Group Fusion Search results by the card they make
--   [ ] Count equips in the deck builder's score
+-   [x] Count equips in the deck builder's score
 -   [ ] Send a deck to the calculator, or the calculator's hand to the collection
 -   [ ] Check the layout on phones, where the field wraps onto two rows
 -   [ ] Turn the browser checks used during development into a test script

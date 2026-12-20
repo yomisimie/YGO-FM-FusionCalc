@@ -1,11 +1,12 @@
 // Picks the 40 cards from a collection that make the strongest opening hands.
-// Needs cardLookup.js and data/fusions.js.
+// Needs cardLookup.js, data/fusions.js and data/equips.js.
 //
 // A deck is scored by drawing many random 5 card hands from it. For each hand we
 // find the strongest monster it can make: one card played as it is, or several
-// fused one after the other in any order. The deck's score is the average of
-// those. The search starts from the strongest cards and keeps swapping one card
-// at a time for whichever card in the collection raises the score most.
+// fused one after the other in any order, raised by the equips in the hand that
+// fit it. The deck's score is the average of those. The search starts from the
+// strongest cards and keeps swapping one card at a time for whichever card in
+// the collection raises the score most.
 
 const DECK_SIZE = 40;
 const HAND_SIZE = 5;
@@ -14,9 +15,16 @@ const SEARCH_HANDS = 1000; // Hands drawn for each pass of the search
 const SCORE_HANDS = 5000; // Hands drawn to score the finished deck
 const MAX_PASSES = 6;
 
-// Fusion results and attacks by card ID, made on first use. fusionTable holds
-// the ID of the card that two cards make, at card1 * cardCount + card2, or 0.
+// An equip raises a monster by one level, 500 attack. Megamorph raises it by two.
+const EQUIP_BONUS = 500;
+const MEGAMORPH_BONUS = 1000;
+
+// Fusion results, equip bonuses and attacks by card ID, made on first use.
+// fusionTable holds the ID of the card that two cards make, at
+// card1 * cardCount + card2, or 0. equipTable holds the attack an equip adds to
+// a monster, at monster * cardCount + equip, or 0.
 let fusionTable = null;
+let equipTable = null;
 let attackOf = null;
 let cardCount = 0;
 
@@ -30,27 +38,39 @@ function prepareTables() {
     fusionsList.forEach((fusions, id) =>
         (fusions || []).forEach((f) => (fusionTable[id * cardCount + f.card] = f.result))
     );
+    equipTable = new Uint16Array(cardCount * cardCount);
+    cardList.forEach((card, id) => {
+        if (card && isMonster(card)) {
+            (equipsList[id] || []).forEach((equip) => {
+                const bonus = cardList[equip].Name === "Megamorph" ? MEGAMORPH_BONUS : EQUIP_BONUS;
+                equipTable[id * cardCount + equip] = bonus;
+            });
+        }
+    });
     cardList.forEach((card, id) => (attackOf[id] = card && isMonster(card) ? card.Attack : 0));
 }
 
 // Attack of the strongest monster that the cards can make: one played as it is,
-// or several fused one after the other. ids are card IDs.
+// or several fused one after the other, with every equip left in the hand that
+// fits it. ids are card IDs.
 function bestAttack(ids) {
     prepareTables();
     let best = 0;
     const count = ids.length;
     const fuse = (id, used) => {
-        if (attackOf[id] > best) {
-            best = attackOf[id];
-        }
         const row = id * cardCount;
+        let attack = attackOf[id];
         for (let i = 0; i < count; i++) {
             if (!(used & (1 << i))) {
+                attack += equipTable[row + ids[i]];
                 const result = fusionTable[row + ids[i]];
                 if (result) {
                     fuse(result, used | (1 << i));
                 }
             }
+        }
+        if (attack > best) {
+            best = attack;
         }
     };
     for (let i = 0; i < count; i++) {

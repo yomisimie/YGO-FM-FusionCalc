@@ -260,7 +260,8 @@
                 <p class="hint">
                     Picks 40 of your cards for the strongest opening hands. It draws thousands of random 5
                     card hands, works out the strongest monster each hand can make by playing or fusing its
-                    cards, and keeps the cards that raise the average most. Equips and magic cards are not
+                    cards, and keeps the cards that raise the average most. Equips in the hand add to the
+                    monster they fit: 500 attack, or 1000 for Megamorph. Other magic cards and traps are not
                     counted.
                 </p>
                 <p x-cloak class="alert alert-danger" x-show="lockedCopies > 40">
@@ -405,6 +406,7 @@
         <script type="text/javascript" src="data/cards.js"></script>
         <script type="text/javascript" src="public/javascripts/cardLookup.js"></script>
         <script type="text/javascript" src="data/fusions.js"></script>
+        <script type="text/javascript" src="data/equips.js"></script>
         <script type="text/javascript" src="data/types_and_stars.js"></script>
         <script type="text/javascript" src="public/javascripts/deckOptimizer.js"></script>
         <script type="text/javascript" src="public/javascripts/deckBuilder.js"></script>
