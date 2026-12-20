@@ -40,10 +40,11 @@ document.addEventListener("alpine:init", () => {
             return findChains(this.hand, this.fieldMonsters);
         },
 
+        // { inputs: [monster, equip] }, whichever order the cards are in
         get equips() {
             return this.pairs()
                 .filter(([a, b]) => equipsList[a.card.Id].includes(b.card.Id))
-                .map((inputs) => ({ inputs: inputs }));
+                .map(([a, b]) => ({ inputs: isMonster(a.card) ? [a, b] : [b, a] }));
         },
 
         // Pairs of cards that can be played together: two from the hand, or a field

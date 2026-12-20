@@ -14,7 +14,6 @@
             rel="stylesheet"
         />
         <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
         <link rel="stylesheet" type="text/css" href="public/styles/normalize.css" />
         <link rel="stylesheet" type="text/css" href="public/styles/bootstrap.min.css" />
         <link rel="stylesheet" type="text/css" href="public/styles/home.css" />
@@ -80,7 +79,7 @@
                         <span class="panel-kicker">Deck builder</span>
                         <h1 class="panel-title">Your collection</h1>
                     </div>
-                    <div class="hint" x-show="collection.length > 0">
+                    <div x-cloak class="hint" x-show="collection.length > 0">
                         <strong x-text="totalCopies"></strong> cards ·
                         <strong x-text="collection.length"></strong> different
                     </div>
@@ -92,6 +91,7 @@
                 <div class="search-row">
                     <input
                         type="text"
+                        class="field-input"
                         id="collectionSearch"
                         aria-label="Card name"
                         placeholder="Type a card name to add one copy"
@@ -122,12 +122,12 @@
                     <span class="ml-2 hint" role="status" x-text="bulkMessage"></span>
                 </details>
 
-                <p class="empty-state mt-3" x-show="collection.length === 0">
+                <p x-cloak class="empty-state mt-3" x-show="collection.length === 0">
                     Your collection is empty. Add cards above to get started.
                 </p>
                 <template x-if="collection.length > 0">
                     <div class="mt-3">
-                        <p class="hint" x-show="usableCopies < totalCopies">
+                        <p x-cloak class="hint" x-show="usableCopies < totalCopies">
                             A deck can hold at most 3 copies of a card, so
                             <strong x-text="usableCopies"></strong> of your cards can be used.
                         </p>
@@ -225,7 +225,9 @@
                         :disabled="building || collection.length === 0 || lockedCopies > 40"
                         @click="build()"
                         x-text="building ? 'Building…' : 'Build my deck'"
-                    ></button>
+                    >
+                        Build my deck
+                    </button>
                 </div>
                 <p class="hint">
                     Picks 40 of your cards for the strongest opening hands. It draws thousands of random 5
@@ -233,11 +235,11 @@
                     cards, and keeps the cards that raise the average most. Equips and magic cards are not
                     counted.
                 </p>
-                <p class="alert alert-danger" x-show="lockedCopies > 40">
+                <p x-cloak class="alert alert-danger" x-show="lockedCopies > 40">
                     You chose to always use <span x-text="lockedCopies"></span> cards, more than fit in a
                     deck of 40.
                 </p>
-                <div class="progress" x-show="building">
+                <div x-cloak class="progress" x-show="building">
                     <div
                         class="progress-bar"
                         role="progressbar"
@@ -250,7 +252,7 @@
 
                 <template x-if="result && !building">
                     <div class="mt-4">
-                        <p class="hint" x-show="result.short">
+                        <p x-cloak class="hint" x-show="result.short">
                             You have <span x-text="result.deck.length"></span> usable cards, not more than
                             40, so the deck is all of them.
                         </p>
@@ -259,11 +261,11 @@
                                 <div class="stat-label">Average best monster per opening hand</div>
                                 <div class="stat-value" x-text="Math.round(result.score) + ' ATK'"></div>
                             </div>
-                            <div class="stat-tile" x-show="result.baseline !== null">
+                            <div x-cloak class="stat-tile" x-show="result.baseline !== null">
                                 <div class="stat-label">Your 40 strongest cards alone</div>
                                 <div class="stat-value" x-text="Math.round(result.baseline) + ' ATK'"></div>
                             </div>
-                            <div class="stat-tile" x-show="result.baseline">
+                            <div x-cloak class="stat-tile" x-show="result.baseline">
                                 <div class="stat-label">Gain from fusions</div>
                                 <div
                                     class="stat-value"
@@ -313,7 +315,7 @@
                                 <h3 class="section-title mt-0">
                                     Fusions in this deck <span class="count" x-text="fusions.length"></span>
                                 </h3>
-                                <p class="empty-state" x-show="fusions.length === 0">
+                                <p x-cloak class="empty-state" x-show="fusions.length === 0">
                                     No two cards in this deck fuse into something stronger.
                                 </p>
                                 <div class="tile-grid">
@@ -370,11 +372,8 @@
                 </div>
             </div>
         </footer>
+        <script type="text/javascript" src="public/javascripts/nav.js"></script>
         <script type="text/javascript" src="public/javascripts/awesomplete.min.js"></script>
-        <script type="text/javascript" src="public/javascripts/jquery-3.5.1.min.js"></script>
-        <script type="text/javascript" src="public/javascripts/awesomplete.min.js"></script>
-        <script type="text/javascript" src="public/javascripts/jquery-3.5.1.min.js"></script>
-        <script type="text/javascript" src="public/javascripts/bootstrap.bundle.min.js"></script>
         <script type="text/javascript" src="data/cards.js"></script>
         <script type="text/javascript" src="public/javascripts/cardLookup.js"></script>
         <script type="text/javascript" src="data/fusions.js"></script>

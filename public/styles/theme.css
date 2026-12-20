@@ -1,3 +1,9 @@
+/* Alpine removes x-cloak once it has set up an element, so parts it shows or
+   hides don't appear for a moment while the page loads */
+[x-cloak] {
+    display: none !important;
+}
+
 /* Shared look for every page: navigation, panels, buttons, game cards and
    result tiles. Loaded after Bootstrap and home.css, so it wins over both. */
 
@@ -144,7 +150,9 @@ body {
     align-items: center;
 }
 
-.search-row .awesomplete {
+/* The box grows to fill the row, before and after the autocomplete wraps it */
+.search-row .awesomplete,
+.search-row > .field-input {
     flex: 1 1 260px;
 }
 
@@ -152,7 +160,6 @@ body {
     display: block;
 }
 
-.awesomplete > input,
 .field-input {
     width: 100%;
     padding: 0.55rem 0.85rem;
@@ -164,7 +171,6 @@ body {
     margin: 0;
 }
 
-.awesomplete > input:focus,
 .field-input:focus,
 .panel .form-control:focus {
     outline: none;
@@ -630,4 +636,14 @@ body {
     .tile-grid.wide {
         grid-template-columns: 1fr;
     }
+}
+
+/* "and N more" in a grouped search result */
+.tile details.more summary {
+    color: var(--gold-dark);
+    cursor: pointer;
+}
+
+.tile details.more[open] summary {
+    margin-bottom: 2px;
 }

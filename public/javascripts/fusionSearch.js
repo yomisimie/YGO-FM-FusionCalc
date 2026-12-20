@@ -43,39 +43,87 @@ function createSideCard(card) {
 
 // Initialize awesomplete
 var cardNameCompletion = createCardSearch(nameInput);
-$("#cardname").on("change", function () {
+nameInput.addEventListener("change", function () {
     cardNameCompletion.select(); // select the currently highlighted item, e.g. if user tabs
     resultsClear();
     searchByName();
 });
-$("#cardname").on("awesomplete-selectcomplete", function () {
+nameInput.addEventListener("awesomplete-selectcomplete", function () {
     resultsClear();
     searchByName();
 });
 
-// A list of tiles, one for each fusion or equip
-function fusesToHTML(fuselist, kind = "fusion") {
-    const tiles = fuselist.map((fusion) => {
-        const glitch = isGlitchFusion(fusion.card1, fusion.card2)
-            ? `<div class="tile-badges"><span class="badge badge-info" title="Only works because of a bug in the game">Glitch fusion</span></div>`
-            : "";
-        if (kind === "equip") {
-            return `<div class="tile equip"><div class="tile-result">${fusion.card2.Name}</div></div>`;
-        }
-        if (!fusion.result) {
-            // Ways to make a card: just the two cards
-            return `<div class="tile"><div class="tile-result">${fusion.card1.Name}
-                <span class="plus">+</span> ${fusion.card2.Name}</div>${glitch}</div>`;
-        }
-        const stats = isMonster(fusion.result)
-            ? `${fusion.result.Attack} / ${fusion.result.Defense}`
-            : cardTypes[fusion.result.Type];
-        return `<div class="tile">
-                <div class="tile-inputs"><span class="plus">+</span> ${fusion.card2.Name}</div>
-                <div class="tile-result">${fusion.result.Name} <span class="stats">${stats}</span></div>
-                ${glitch}
-            </div>`;
+const SHOWN_PARTNERS = 8; // Longer lists hide the rest behind "and N more"
+
+const glitchBadge = `<span class="badge badge-info" title="Only works because of a bug in the game">glitch</span>`;
+
+// "with A, B, C and 12 more", for the cards that fuse with the tile's card
+function partnersToHTML(card, partners) {
+    const names = partners
+        .sort((a, b) => a.Name.localeCompare(b.Name))
+        .map((partner) => partner.Name + (isGlitchFusion(card, partner) ? " " + glitchBadge : ""));
+    const rest = names.slice(SHOWN_PARTNERS);
+    const more = rest.length
+        ? `<details class="more"><summary>and ${rest.length} more</summary>${rest.join(", ")}</details>`
+        : "";
+    return `<div class="tile-inputs">with ${names.slice(0, SHOWN_PARTNERS).join(", ")}${more}</div>`;
+}
+
+function statsOf(card) {
+    return isMonster(card) ? `${card.Attack} / ${card.Defense}` : cardTypes[card.Type];
+}
+
+// Fusions with a card, one tile for each card they make, strongest first
+function fusionsToHTML(card, fusions) {
+    const byResult = new Map();
+    fusions.forEach(({ partner, result }) => {
+        byResult.set(result, (byResult.get(result) || []).concat(partner));
     });
+    const tiles = [...byResult]
+        .sort(([a], [b]) => (isMonster(b) ? b.Attack : 0) - (isMonster(a) ? a.Attack : 0))
+        .map(
+            ([result, partners]) => `<div class="tile">
+                <div class="tile-result">${result.Name} <span class="stats">${statsOf(result)}</span></div>
+                ${partnersToHTML(card, partners)}
+            </div>`
+        );
+    return `<div class="tile-grid">${tiles.join("")}</div>`;
+}
+
+// The pairs that make a card, grouped around the cards they share: the card in
+// the most pairs gets a tile listing all its partners, then the next, and so on
+function pairsToHTML(pairs) {
+    const left = pairs.slice();
+    const tiles = [];
+    while (left.length > 0) {
+        const counts = new Map();
+        left.forEach(([a, b]) => {
+            counts.set(a, (counts.get(a) || 0) + 1);
+            if (b !== a) {
+                counts.set(b, (counts.get(b) || 0) + 1);
+            }
+        });
+        const card = [...counts].sort(([, x], [, y]) => y - x)[0][0];
+        const partners = [];
+        for (let i = left.length - 1; i >= 0; i--) {
+            const [a, b] = left[i];
+            if (a === card || b === card) {
+                partners.push(a === card ? b : a);
+                left.splice(i, 1);
+            }
+        }
+        tiles.push(`<div class="tile">
+                <div class="tile-result">${card.Name}</div>
+                ${partnersToHTML(card, partners)}
+            </div>`);
+    }
+    return `<div class="tile-grid">${tiles.join("")}</div>`;
+}
+
+function equipsToHTML(equips) {
+    const tiles = equips.map(
+        (equip) => `<div class="tile equip"><div class="tile-result">${equip.Name}</div></div>`
+    );
     return `<div class="tile-grid">${tiles.join("")}</div>`;
 }
 
@@ -99,20 +147,23 @@ function searchByName() {
             // Get the list of fusions and equips
 
             var fuses = fusionsList[card.Id].map((f) => {
-                return { card1: card, card2: getCardById(f.card), result: getCardById(f.result) };
+                return { partner: getCardById(f.card), result: getCardById(f.result) };
             });
-            fuses.sort((a, b) => b.result.Attack - a.result.Attack);
-            var equips = equipsList[card.Id].map((e) => {
-                return { card1: card, card2: getCardById(e) };
-            });
+            var equips = equipsList[card.Id].map(getCardById);
+            var resultCount = new Set(fuses.map((f) => f.result)).size;
 
             outputRight.innerHTML =
                 sectionTitle("Can be equipped with", equips.length) +
-                (equips.length ? fusesToHTML(equips, "equip") : `<p class="empty-state">No equips.</p>`);
+                (equips.length ? equipsToHTML(equips) : `<p class="empty-state">No equips.</p>`);
 
             outputLeft.innerHTML =
-                sectionTitle("Fusions with " + card.Name, fuses.length) +
-                (fuses.length ? fusesToHTML(fuses) : `<p class="empty-state">This card doesn't fuse.</p>`);
+                sectionTitle(
+                    "Fusions with " + card.Name,
+                    `${fuses.length} fusions · ${resultCount} result${resultCount === 1 ? "" : "s"}`
+                ) +
+                (fuses.length
+                    ? fusionsToHTML(card, fuses)
+                    : `<p class="empty-state">This card doesn't fuse.</p>`);
         }
     }
 }
@@ -130,13 +181,11 @@ function searchForResult() {
             // Display card beside search bar
             outputCard.innerHTML = createSideCard(card);
 
-            var results = resultsList[card.Id].map((f) => {
-                return { card1: getCardById(f.card1), card2: getCardById(f.card2) };
-            });
+            var pairs = resultsList[card.Id].map((f) => [getCardById(f.card1), getCardById(f.card2)]);
             outputLeft.innerHTML =
-                sectionTitle("Ways to make " + card.Name, results.length) +
-                (results.length
-                    ? fusesToHTML(results)
+                sectionTitle("Ways to make " + card.Name, pairs.length + " pairs") +
+                (pairs.length
+                    ? pairsToHTML(pairs)
                     : `<p class="empty-state">No fusion makes this card.</p>`);
         }
     }

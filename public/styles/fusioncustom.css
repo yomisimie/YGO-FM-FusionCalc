@@ -12,7 +12,8 @@
 
 /* Deck builder */
 
-.collection-list {
+/* Two classes, so it wins over .table-wrap's overflow: hidden in theme.css */
+.table-wrap.collection-list {
     max-height: 480px;
     overflow-y: auto;
 }
