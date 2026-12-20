@@ -88,10 +88,6 @@ body {
         0px 0px 1px 0px #00a8e7;
 }
 
-#reset-btn {
-    width: 180px;
-}
-
 .container-fusion-search {
     border-top: 2px solid black;
     background-color: rgb(244, 244, 245);
@@ -177,12 +173,6 @@ body {
     .footer-bottom {
         font-size: 12px;
     }
-}
-.bottom-0 {
-    bottom: 0;
-}
-.left-0 {
-    left: 0;
 }
 .grid {
     display: grid;
