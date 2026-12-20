@@ -194,7 +194,10 @@
                     <template x-for="entry in hand" :key="entry.uid">
                         <div
                             class="card game-card"
-                            :class="[cardKind(entry.card), { highlighted: highlighted.includes(entry.uid) }]"
+                            :class="cardClasses(entry)"
+                            :data-uid="entry.uid"
+                            @mouseenter="hoverCard(entry)"
+                            @mouseleave="hoverCard(null)"
                         >
                             <div class="game-card-name" x-text="entry.card.Name"></div>
                             <div class="game-card-type" x-text="cardTypes[entry.card.Type]"></div>
@@ -225,7 +228,10 @@
                             <template x-if="entry">
                                 <div
                                     class="card game-card"
-                                    :class="[cardKind(entry.card), { highlighted: highlighted.includes(entry.uid) }]"
+                                    :class="cardClasses(entry)"
+                                    :data-uid="entry.uid"
+                                    @mouseenter="hoverCard(entry)"
+                                    @mouseleave="hoverCard(null)"
                                 >
                                     <div class="game-card-name" x-text="entry.card.Name"></div>
                                     <div class="game-card-type" x-text="cardTypes[entry.card.Type]"></div>
@@ -248,7 +254,10 @@
                         </div>
                     </template>
                 </div>
-                <p class="hint mt-2 mb-0">Drag cards between your hand and the field to move them.</p>
+                <p class="hint mt-2 mb-0">
+                    Drag cards between your hand and the field to move them, or drop a card onto another to
+                    play them together.
+                </p>
             </section>
 
             <section class="panel">
@@ -277,7 +286,8 @@
                             :key="chain.inputs.map((entry) => entry.uid).join()"
                         >
                             <div
-                                class="tile has-action"
+                                class="tile"
+                                :class="{ related: usesHovered(chain.inputs) }"
                                 @mouseenter="highlight(chain.inputs)"
                                 @mouseleave="highlight([])"
                                 @focusin="highlight(chain.inputs)"
@@ -307,19 +317,21 @@
                                         >
                                     </div>
                                 </template>
-                                <div
-                                    class="stats mt-1"
-                                    x-text="chain.result.Attack + ' / ' + chain.result.Defense"
-                                ></div>
-                                <button
-                                    type="button"
-                                    class="btn btn-gold summon"
-                                    title="Summon fusion"
-                                    :aria-label="'Summon ' + chain.result.Name"
-                                    @click="summon(chain)"
-                                >
-                                    Summon
-                                </button>
+                                <div class="tile-footer">
+                                    <span
+                                        class="stats"
+                                        x-text="chain.result.Attack + ' / ' + chain.result.Defense"
+                                    ></span>
+                                    <button
+                                        type="button"
+                                        class="btn btn-gold summon"
+                                        title="Summon fusion"
+                                        :aria-label="'Summon ' + chain.result.Name"
+                                        @click="summon(chain)"
+                                    >
+                                        Summon
+                                    </button>
+                                </div>
                             </div>
                         </template>
                     </div>
@@ -339,8 +351,8 @@
                                 :key="fusion.inputs.map((entry) => entry.uid).join()"
                             >
                                 <div
-                                    class="tile has-action"
-                                    :class="{ weaker: isWeaker(fusion) }"
+                                    class="tile"
+                                    :class="{ weaker: isWeaker(fusion), related: usesHovered(fusion.inputs) }"
                                     @mouseenter="highlight(fusion.inputs)"
                                     @mouseleave="highlight([])"
                                     @focusin="highlight(fusion.inputs)"
@@ -357,13 +369,7 @@
                                         <span class="plus">+</span>
                                         <span x-text="fusion.inputs[1].card.Name"></span>
                                     </div>
-                                    <div class="tile-result">
-                                        <span x-text="fusion.result.Name"></span>
-                                        <span
-                                            class="stats"
-                                            x-text="isMonster(fusion.result) ? fusion.result.Attack + ' / ' + fusion.result.Defense : cardTypes[fusion.result.Type]"
-                                        ></span>
-                                    </div>
+                                    <div class="tile-result" x-text="fusion.result.Name"></div>
                                     <div class="tile-badges">
                                         <span
                                             x-cloak
@@ -376,15 +382,21 @@
                                             >Weaker than a card used</span
                                         >
                                     </div>
-                                    <button
-                                        type="button"
-                                        class="btn btn-gold summon"
-                                        title="Summon fusion"
-                                        :aria-label="'Summon ' + fusion.result.Name"
-                                        @click="summon(fusion)"
-                                    >
-                                        Summon
-                                    </button>
+                                    <div class="tile-footer">
+                                        <span
+                                            class="stats"
+                                            x-text="isMonster(fusion.result) ? fusion.result.Attack + ' / ' + fusion.result.Defense : cardTypes[fusion.result.Type]"
+                                        ></span>
+                                        <button
+                                            type="button"
+                                            class="btn btn-gold summon"
+                                            title="Summon fusion"
+                                            :aria-label="'Summon ' + fusion.result.Name"
+                                            @click="summon(fusion)"
+                                        >
+                                            Summon
+                                        </button>
+                                    </div>
                                 </div>
                             </template>
                         </div>
@@ -404,6 +416,7 @@
                             >
                                 <div
                                     class="tile equip"
+                                    :class="{ related: usesHovered(equip.inputs) }"
                                     @mouseenter="highlight(equip.inputs)"
                                     @mouseleave="highlight([])"
                                     @focusin="highlight(equip.inputs)"

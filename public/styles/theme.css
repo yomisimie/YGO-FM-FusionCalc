@@ -288,9 +288,11 @@ body {
         inset 0 0 0 2px rgba(0, 0, 0, 0.15);
     color: #2a1d06;
     cursor: grab;
+    user-select: none; /* Dragging would otherwise select the card's text */
     transition:
         box-shadow 0.15s,
-        transform 0.15s;
+        transform 0.15s,
+        opacity 0.15s;
 }
 
 .game-card:hover {
@@ -420,10 +422,6 @@ body {
     box-shadow: 0 4px 14px rgba(30, 35, 55, 0.12);
 }
 
-.tile.has-action {
-    padding-right: 84px;
-}
-
 .tile.weaker {
     opacity: 0.6;
     border-left-color: #c9c3b4;
@@ -470,12 +468,24 @@ body {
     white-space: nowrap;
 }
 
+/* Bottom row of a calculator result: stats on the left, Summon on the right.
+   Tiles in a row share a height, so the rows line up at the bottom. */
+.tile {
+    display: flex;
+    flex-direction: column;
+}
+
+.tile-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
 .tile .summon {
-    position: absolute;
-    top: 50%;
-    right: 10px;
-    transform: translateY(-50%);
-    padding: 0.25rem 0.6rem;
+    padding: 0.15rem 0.7rem;
     font-size: 0.8rem;
 }
 
@@ -646,4 +656,34 @@ body {
 
 .tile details.more[open] summary {
     margin-bottom: 2px;
+}
+
+/* Hovering a card in the calculator: the cards it combines with stand out,
+   the others fade, and the results that use it are outlined */
+.game-card.partner {
+    box-shadow:
+        0 0 0 4px #4ea3ff,
+        0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.game-card.faded {
+    opacity: 0.4;
+}
+
+.tile.related {
+    box-shadow: 0 0 0 2px #4ea3ff;
+}
+
+/* Dragging: the card it would be played onto */
+.game-card.drop-target {
+    box-shadow:
+        0 0 0 4px var(--gold),
+        0 6px 18px rgba(0, 0, 0, 0.45);
+    transform: scale(1.04);
+}
+
+/* The copy of the card that follows the pointer while dragging */
+.game-card.sortable-fallback {
+    opacity: 0.9 !important;
+    transform: rotate(3deg);
 }
