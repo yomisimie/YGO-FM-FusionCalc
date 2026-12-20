@@ -1,9 +1,11 @@
 // The calculator's state. Alpine redraws the page whenever it changes.
 //
-// hand and field hold entries of the form { uid, card }. The uid identifies one
-// physical copy, so two copies of the same card can be told apart.
+// hand holds entries of the form { uid, card }. The uid identifies one physical
+// copy, so two copies of the same card can be told apart. field has one place per
+// monster zone, holding an entry or null, so monsters keep their position.
 const STORAGE_KEY = "fusion-calculator-cards";
 const MAX_UNDO = 50;
+const FIELD_SLOTS = 5;
 
 document.addEventListener("alpine:init", () => {
     let nextUid = 1;
@@ -11,7 +13,7 @@ document.addEventListener("alpine:init", () => {
 
     Alpine.data("calculator", () => ({
         hand: [],
-        field: [],
+        field: Array(FIELD_SLOTS).fill(null),
         history: [], // Earlier { hand, field } states, latest last
         highlighted: [], // uids of the cards to highlight
 
@@ -20,7 +22,10 @@ document.addEventListener("alpine:init", () => {
             Alpine.effect(() => this.save());
             createCardSearch(this.$refs.search);
             this.makeSortable(this.$refs.hand);
-            this.makeSortable(this.$refs.field);
+        },
+
+        get fieldMonsters() {
+            return this.field.filter(Boolean);
         },
 
         // Every pair of cards that fuses, strongest result first
@@ -32,7 +37,7 @@ document.addEventListener("alpine:init", () => {
         },
 
         get chains() {
-            return findChains(this.hand, this.field);
+            return findChains(this.hand, this.fieldMonsters);
         },
 
         get equips() {
@@ -41,9 +46,16 @@ document.addEventListener("alpine:init", () => {
                 .map((inputs) => ({ inputs: inputs }));
         },
 
+        // Pairs of cards that can be played together: two from the hand, or a field
+        // monster (first, as the game fuses onto it) and a card from the hand
         pairs() {
-            const entries = this.hand.concat(this.field);
-            return entries.flatMap((a, i) => entries.slice(i + 1).map((b) => [a, b]));
+            const fromHand = this.hand.flatMap((a, i) => this.hand.slice(i + 1).map((b) => [a, b]));
+            const ontoField = this.fieldMonsters.flatMap((a) => this.hand.map((b) => [a, b]));
+            return fromHand.concat(ontoField);
+        },
+
+        isOnField(entry) {
+            return this.field.includes(entry);
         },
 
         // True if one of the monsters used is stronger than the monster it makes
@@ -79,9 +91,12 @@ document.addEventListener("alpine:init", () => {
         load() {
             try {
                 const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-                const toEntries = (ids) => ids.map(getCardById).filter(Boolean).map(createEntry);
-                const hand = toEntries(saved.hand);
-                const field = toEntries(saved.field);
+                const toEntry = (id) => {
+                    const card = id && getCardById(id);
+                    return card ? createEntry(card) : null;
+                };
+                const hand = saved.hand.map(toEntry).filter(Boolean);
+                const field = Array.from({ length: FIELD_SLOTS }, (_, slot) => toEntry(saved.field[slot]));
                 this.hand = hand;
                 this.field = field;
             } catch (error) {
@@ -90,7 +105,7 @@ document.addEventListener("alpine:init", () => {
         },
 
         save() {
-            const toIds = (entries) => entries.map((entry) => entry.card.Id);
+            const toIds = (entries) => entries.map((entry) => (entry ? entry.card.Id : null));
             const cards = JSON.stringify({ hand: toIds(this.hand), field: toIds(this.field) });
             try {
                 localStorage.setItem(STORAGE_KEY, cards);
@@ -111,7 +126,7 @@ document.addEventListener("alpine:init", () => {
         remove(entries) {
             const uids = entries.map((entry) => entry.uid);
             this.hand = this.hand.filter((entry) => !uids.includes(entry.uid));
-            this.field = this.field.filter((entry) => !uids.includes(entry.uid));
+            this.field = this.field.map((entry) => (entry && uids.includes(entry.uid) ? null : entry));
         },
 
         removeCard(entry) {
@@ -119,11 +134,26 @@ document.addEventListener("alpine:init", () => {
             this.remove([entry]);
         },
 
-        // Uses up the inputs, wherever they are, and puts the result on the field
+        // Uses up the inputs, wherever they are, and puts the result on the field.
+        // As in the game, a fusion with a field monster takes that monster's place.
+        // Otherwise the result goes in the first free place or, with the field
+        // full, replaces the weakest monster.
         summon(fusion) {
             this.rememberForUndo();
+            const uids = fusion.inputs.map((entry) => entry.uid);
+            let slot = this.field.findIndex((entry) => entry && uids.includes(entry.uid));
+            if (slot < 0) {
+                slot = this.field.indexOf(null);
+            }
+            if (slot < 0) {
+                const attack = (entry) => (isMonster(entry.card) ? entry.card.Attack : 0);
+                slot = this.field.reduce(
+                    (weakest, entry, i) => (attack(entry) < attack(this.field[weakest]) ? i : weakest),
+                    0
+                );
+            }
             this.remove(fusion.inputs);
-            this.field.push(createEntry(fusion.result));
+            this.field[slot] = createEntry(fusion.result);
         },
 
         // Replaces the hand with the cards read from the game
@@ -135,12 +165,16 @@ document.addEventListener("alpine:init", () => {
         reset() {
             this.rememberForUndo();
             this.hand = [];
-            this.field = [];
+            this.field = Array(FIELD_SLOTS).fill(null);
         },
 
+        // The hand, or one place on the field: a place takes a card only when empty
         makeSortable(zone) {
             new Sortable(zone, {
-                group: "shared", // set both lists to same group
+                group: {
+                    name: "shared",
+                    put: (to) => to.el === this.$refs.hand || !this.field[this.slotOf(to.el)],
+                },
                 draggable: ".card",
                 animation: 150,
                 onEnd: (event) => this.moveCard(event),
@@ -157,9 +191,22 @@ document.addEventListener("alpine:init", () => {
                 return;
             }
             this.rememberForUndo();
-            const zoneOf = (el) => (el === this.$refs.hand ? this.hand : this.field);
-            const [entry] = zoneOf(from).splice(oldDraggableIndex, 1);
-            zoneOf(to).splice(newDraggableIndex, 0, entry);
+            let entry;
+            if (from === this.$refs.hand) {
+                [entry] = this.hand.splice(oldDraggableIndex, 1);
+            } else {
+                entry = this.field[this.slotOf(from)];
+                this.field[this.slotOf(from)] = null;
+            }
+            if (to === this.$refs.hand) {
+                this.hand.splice(newDraggableIndex, 0, entry);
+            } else {
+                this.field[this.slotOf(to)] = entry;
+            }
+        },
+
+        slotOf(el) {
+            return Number(el.dataset.slot);
         },
     }));
 });

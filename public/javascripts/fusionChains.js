@@ -2,7 +2,9 @@
 const MAX_CHAIN_CARDS = 6;
 
 // Finds fusions of three or more cards, played one after the other:
-// A + B makes C, then C + D makes E. Each chain uses at most one field monster.
+// A + B makes C, then C + D makes E. As in the game, a monster on the field can
+// only start a chain: the hand cards are fused onto it in the order picked, so
+// it fuses with the first of them. Two field monsters never fuse.
 //
 // Returns { inputs, steps, result } objects, strongest result first. inputs are
 // the entries in the order to play them and steps are the cards made on the way,
@@ -20,7 +22,7 @@ function findChains(hand, field) {
     // Adds entry number `index` to the chain, if it fuses and leads somewhere new
     function extend(chain, index) {
         const { entry, onField } = entries[index];
-        if (chain.used.includes(index) || (onField && chain.usesField)) {
+        if (chain.used.includes(index) || onField) {
             return null;
         }
         const result = getFusionResult(chain.result, entry.card);
@@ -37,15 +39,13 @@ function findChains(hand, field) {
         seen.add(key);
         return {
             used: used,
-            usesField: chain.usesField || onField,
             steps: chain.steps.concat(result),
             result: result,
         };
     }
 
-    let chains = entries.map(({ entry, onField }, index) => ({
+    let chains = entries.map(({ entry }, index) => ({
         used: [index],
-        usesField: onField,
         steps: [],
         result: entry.card,
     }));

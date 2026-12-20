@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content="Yu-Gi-Oh! Forbiden Memories fusion list" />
+        <meta name="keywords" content="Yu-Gi-Oh!, YuGiOh, Forbiden Memories, playstation, Fusion" />
+        <meta name="robots" content="index, follow" />
+        <title>Deck Builder</title>
+        <link rel="icon" type="image/x-icon" href="public/images/yugioh.ico" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap"
+            rel="stylesheet"
+        />
+        <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" type="text/css" href="public/styles/normalize.css" />
+        <link rel="stylesheet" type="text/css" href="public/styles/bootstrap.min.css" />
+        <link rel="stylesheet" type="text/css" href="public/styles/home.css" />
+        <link rel="stylesheet" type="text/css" href="public/styles/fusioncustom.css" />
+        <link rel="stylesheet" type="text/css" href="public/styles/awesomplete.css" />
+    </head>
+    <body class="bg-dark d-flex flex-column min-vh-100 polymerization">
+        <header class="navbar navbar-expand-lg navbar-light bg-light flex-column flex-md-row">
+            <a class="navbar-brand text-truncate" href="index.html">
+                <img
+                    class="img-fluid ml-4"
+                    id="logo"
+                    src="public/images/logo.png"
+                    alt="Yu-Gi-Oh! Forbiden Memories Logo"
+                />
+            </a>
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-toggle="collapse"
+                data-target="#navbarSupportedContent"
+                aria-controls="navbarSupportedContent"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon d-md-none p-0 mx-2 collapsed"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="fusion-search.html">Fusion Search</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="fusion-calculator.html">Fusion Calculator</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="deck-builder.html">Deck Builder</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="about.html">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a
+                            class="btn btn-bd btn-thread"
+                            href="http://forums.somethingawful.com/showthread.php?threadid=3783156"
+                            rel="noopener noreferrer"
+                            target="_blank"
+                            >Thread</a
+                        >
+                    </li>
+                </ul>
+            </div>
+        </header>
+
+        <main class="container" x-data="deckBuilder">
+            <section class="row mt-3 rounded-lg bg-light">
+                <div class="col my-3">
+                    <h3 class="my-3 text-main">Your cards</h3>
+                    <p>
+                        Add the cards you own. They are saved in this browser, so you can come back and
+                        change them later.
+                    </p>
+                    <div class="hand-input-group">
+                        <input
+                            type="text"
+                            id="collectionSearch"
+                            aria-label="Card name"
+                            placeholder="Card name"
+                            x-ref="search"
+                            @awesomplete-selectcomplete="addFromSearch()"
+                        />
+                    </div>
+                    <details class="mt-3">
+                        <summary>Add many cards at once</summary>
+                        <p class="mt-2 mb-1">
+                            One card per line, like <code>Blue-eyes White Dragon</code>,
+                            <code>3 Baby Dragon</code> or <code>Mystical Elf x2</code>.
+                        </p>
+                        <textarea
+                            class="form-control"
+                            rows="6"
+                            aria-label="Cards to add, one per line"
+                            x-model="bulkText"
+                        ></textarea>
+                        <button
+                            type="button"
+                            class="btn btn-primary mt-2"
+                            :disabled="!bulkText.trim()"
+                            @click="addBulk()"
+                        >
+                            Add these cards
+                        </button>
+                        <span class="ml-2" role="status" x-text="bulkMessage"></span>
+                    </details>
+
+                    <p class="mt-3 mb-2">
+                        <strong x-text="totalCopies"></strong> cards,
+                        <strong x-text="collection.length"></strong> different.
+                        <span x-show="usableCopies < totalCopies">
+                            A deck can hold at most 3 copies of a card, so
+                            <strong x-text="usableCopies"></strong> of them can be used.
+                        </span>
+                    </p>
+                    <template x-if="collection.length > 0">
+                        <div>
+                            <input
+                                type="search"
+                                class="form-control mb-2"
+                                placeholder="Filter your cards"
+                                aria-label="Filter your cards"
+                                x-model="filter"
+                            />
+                            <div class="collection-list">
+                                <table class="table table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Card</th>
+                                            <th>Power</th>
+                                            <th class="text-center">Copies</th>
+                                            <th class="text-center" title="Always put this card in the deck">
+                                                Always use
+                                            </th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="entry in shownCollection" :key="entry.card.Id">
+                                            <tr>
+                                                <td x-text="entry.card.Name"></td>
+                                                <td><small x-text="attackText(entry.card)"></small></td>
+                                                <td class="text-center text-nowrap">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-outline-secondary"
+                                                        :aria-label="'One fewer ' + entry.card.Name"
+                                                        @click="change(entry, -1)"
+                                                    >
+                                                        −
+                                                    </button>
+                                                    <span class="copies" x-text="entry.copies"></span>
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-outline-secondary"
+                                                        :aria-label="'One more ' + entry.card.Name"
+                                                        @click="change(entry, 1)"
+                                                    >
+                                                        +
+                                                    </button>
+                                                </td>
+                                                <td class="text-center">
+                                                    <input
+                                                        type="checkbox"
+                                                        :aria-label="'Always use ' + entry.card.Name"
+                                                        x-model="entry.locked"
+                                                    />
+                                                </td>
+                                                <td class="text-right">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        :aria-label="'Remove ' + entry.card.Name"
+                                                        @click="remove(entry)"
+                                                    >
+                                                        X
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button type="button" class="btn btn-danger mt-3" @click="clearAll()">
+                                Remove all cards
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </section>
+
+            <section class="row rounded-lg mt-4 bg-light">
+                <div class="col my-3">
+                    <h4 class="text-center my-4 text-main">BUILD A DECK</h4>
+                    <p>
+                        Picks 40 of your cards for the strongest opening hands. It draws thousands of random
+                        5 card hands, works out the strongest monster each hand can make by playing or fusing
+                        its cards, and keeps the cards that raise the average most. Equips and magic cards
+                        are not counted.
+                    </p>
+                    <p class="text-danger" x-show="lockedCopies > 40">
+                        You chose to always use <span x-text="lockedCopies"></span> cards, more than fit in a
+                        deck of 40.
+                    </p>
+                    <button
+                        type="button"
+                        class="btn btn-success"
+                        :disabled="building || collection.length === 0 || lockedCopies > 40"
+                        @click="build()"
+                        x-text="building ? 'Building…' : 'Build my deck'"
+                    ></button>
+                    <div class="progress mt-3" x-show="building">
+                        <div
+                            class="progress-bar"
+                            role="progressbar"
+                            :style="'width: ' + Math.round(progress * 100) + '%'"
+                            :aria-valuenow="Math.round(progress * 100)"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                        ></div>
+                    </div>
+
+                    <template x-if="result && !building">
+                        <div class="mt-4">
+                            <p x-show="result.short">
+                                You have <span x-text="result.deck.length"></span> usable cards, not more
+                                than 40, so the deck is all of them.
+                            </p>
+                            <p>
+                                Strongest monster an opening hand can make, on average:
+                                <strong x-text="Math.round(result.score)"></strong> attack.
+                                <span x-show="result.baseline !== null">
+                                    Your 40 strongest cards alone would make
+                                    <strong x-text="Math.round(result.baseline)"></strong>.
+                                </span>
+                            </p>
+
+                            <div class="row">
+                                <div class="col-md">
+                                    <h2>
+                                        Deck (<span x-text="result.deck.length"></span>)
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-primary ml-2 align-middle"
+                                            @click="copyDeck()"
+                                            x-text="copied ? 'Copied' : 'Copy list'"
+                                        ></button>
+                                    </h2>
+                                    <table class="table table-sm">
+                                        <tbody>
+                                            <template x-for="item in deckList" :key="item.card.Id">
+                                                <tr>
+                                                    <td class="text-right" x-text="item.copies + '×'"></td>
+                                                    <td x-text="item.card.Name"></td>
+                                                    <td><small x-text="attackText(item.card)"></small></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="col-md">
+                                    <h2>Fusions in this deck</h2>
+                                    <p x-show="fusions.length === 0">
+                                        No two cards in this deck fuse into something stronger.
+                                    </p>
+                                    <template
+                                        x-for="fusion in fusions"
+                                        :key="fusion.cards.map((card) => card.Id).join()"
+                                    >
+                                        <div class="fusion">
+                                            <span x-text="fusion.cards[0].Name"></span> +
+                                            <span x-text="fusion.cards[1].Name"></span> →
+                                            <strong x-text="fusion.result.Name"></strong>
+                                            <span x-text="'(🗡️ ' + fusion.result.Attack + ')'"></span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </main>
+
+        <footer class="container-fluid mt-auto">
+            <div class="row footer-bottom">
+                <div class="col text-center my-3">
+                    <a
+                        class="d-inline m-0 p-0 text-decoration-none"
+                        href="index.html"
+                        rel="noopener noreferrer"
+                    >
+                        <img
+                            loading="lazy"
+                            class="millennium-pendant"
+                            src="public/images/item.png"
+                            alt="millennium-pendant"
+                        />
+                    </a>
+                    <p class="my-3 text-white d-inline">
+                        Yu-Gi-Oh! Forbiden Memories Fusion Calculator © 2020
+                    </p>
+                    <a
+                        class="d-inline m-0 p-0"
+                        href="https://github.com/Solumin/YGO-FM-FusionCalc"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        <img class="gh-logo" src="https://simpleicons.org/icons/github.svg" alt="GitHub" />
+                    </a>
+                </div>
+            </div>
+        </footer>
+        <script type="text/javascript" src="public/javascripts/awesomplete.min.js"></script>
+        <script type="text/javascript" src="public/javascripts/jquery-3.5.1.min.js"></script>
+        <script type="text/javascript" src="public/javascripts/awesomplete.min.js"></script>
+        <script type="text/javascript" src="public/javascripts/jquery-3.5.1.min.js"></script>
+        <script type="text/javascript" src="public/javascripts/bootstrap.bundle.min.js"></script>
+        <script type="text/javascript" src="data/cards.js"></script>
+        <script type="text/javascript" src="public/javascripts/cardLookup.js"></script>
+        <script type="text/javascript" src="data/fusions.js"></script>
+        <script type="text/javascript" src="data/types_and_stars.js"></script>
+        <script type="text/javascript" src="public/javascripts/deckOptimizer.js"></script>
+        <script type="text/javascript" src="public/javascripts/deckBuilder.js"></script>
+        <script type="text/javascript" src="public/javascripts/alpine.min.js"></script>
+    </body>
+</html>

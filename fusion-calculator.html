@@ -52,6 +52,9 @@
                         <a class="nav-link text-dark" href="fusion-calculator.html">Fusion Calculator</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link text-dark" href="deck-builder.html">Deck Builder</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link text-dark" href="about.html">About</a>
                     </li>
                     <li class="nav-item">
@@ -196,42 +199,48 @@
                             </div>
                             <br />
                             <h3>Monsters on field</h3>
-                            <div id="cardBoard" class="grid cardHolder" x-ref="field">
-                                <template x-for="entry in field" :key="entry.uid">
-                                    <div
-                                        class="jumbotron card position-relative px-2 py-2 pb-4"
-                                        :class="{ highlighted: highlighted.includes(entry.uid) }"
-                                    >
-                                        <div class="w-100" x-text="entry.card.Name"></div>
-                                        <div class="w-100">
-                                            <small x-text="'[' + cardTypes[entry.card.Type] + ']'"></small>
-                                        </div>
-                                        <div class="desc text-justify">
-                                            <small><em x-text="entry.card.Description"></em></small>
-                                        </div>
-                                        <template x-if="isMonster(entry.card)">
+                            <div id="cardBoard" class="grid cardHolder">
+                                <template x-for="(entry, slot) in field" :key="slot">
+                                    <div class="field-slot" :data-slot="slot" x-init="makeSortable($el)">
+                                        <template x-if="entry">
                                             <div
-                                                class="row position-absolute bottom-0 left-0 w-100 px-3 m-0 power"
+                                                class="jumbotron card position-relative px-2 py-2 pb-4"
+                                                :class="{ highlighted: highlighted.includes(entry.uid) }"
                                             >
-                                                <div
-                                                    class="col px-0"
-                                                    x-text="'🗡️ ' + entry.card.Attack"
-                                                ></div>
-                                                <div
-                                                    class="text-right col px-0"
-                                                    x-text="'🛡️ ' + entry.card.Defense"
-                                                ></div>
+                                                <div class="w-100" x-text="entry.card.Name"></div>
+                                                <div class="w-100">
+                                                    <small
+                                                        x-text="'[' + cardTypes[entry.card.Type] + ']'"
+                                                    ></small>
+                                                </div>
+                                                <div class="desc text-justify">
+                                                    <small><em x-text="entry.card.Description"></em></small>
+                                                </div>
+                                                <template x-if="isMonster(entry.card)">
+                                                    <div
+                                                        class="row position-absolute bottom-0 left-0 w-100 px-3 m-0 power"
+                                                    >
+                                                        <div
+                                                            class="col px-0"
+                                                            x-text="'🗡️ ' + entry.card.Attack"
+                                                        ></div>
+                                                        <div
+                                                            class="text-right col px-0"
+                                                            x-text="'🛡️ ' + entry.card.Defense"
+                                                        ></div>
+                                                    </div>
+                                                </template>
+                                                <button
+                                                    type="button"
+                                                    class="remove"
+                                                    title="Remove card"
+                                                    :aria-label="'Remove ' + entry.card.Name"
+                                                    @click="removeCard(entry)"
+                                                >
+                                                    X
+                                                </button>
                                             </div>
                                         </template>
-                                        <button
-                                            type="button"
-                                            class="remove"
-                                            title="Remove card"
-                                            :aria-label="'Remove ' + entry.card.Name"
-                                            @click="removeCard(entry)"
-                                        >
-                                            X
-                                        </button>
                                     </div>
                                 </template>
                             </div>
@@ -260,7 +269,8 @@
                     <div id="outputareachains" x-show="chains.length > 0">
                         <h2>Fusion chains:</h2>
                         <p>
-                            Play the cards in this order. Each chain uses at most one monster from the field.
+                            Play the cards in this order. A monster on the field can only start a chain,
+                            since the game fuses it with the first card you pick from your hand.
                         </p>
                         <template
                             x-for="chain in chains"
@@ -278,6 +288,11 @@
                                         <span
                                             x-text="i === 0 ? chain.inputs[0].card.Name : chain.steps[i - 1].Name"
                                         ></span>
+                                        <span
+                                            class="badge badge-secondary"
+                                            x-show="i === 0 && isOnField(chain.inputs[0])"
+                                            >on field</span
+                                        >
                                         + <span x-text="chain.inputs[i + 1].card.Name"></span> →
                                         <strong x-text="step.Name"></strong>
                                         <span
@@ -326,6 +341,11 @@
                                                 <div>
                                                     <strong>Input:</strong>
                                                     <span x-text="entry.card.Name"></span>
+                                                    <span
+                                                        class="badge badge-secondary"
+                                                        x-show="isOnField(entry)"
+                                                        >on field</span
+                                                    >
                                                 </div>
                                             </template>
                                             <div>
@@ -391,6 +411,11 @@
                                                 <div>
                                                     <strong>Input:</strong>
                                                     <span x-text="entry.card.Name"></span>
+                                                    <span
+                                                        class="badge badge-secondary"
+                                                        x-show="isOnField(entry)"
+                                                        >on field</span
+                                                    >
                                                 </div>
                                             </template>
                                         </div>

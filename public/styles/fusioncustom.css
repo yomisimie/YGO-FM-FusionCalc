@@ -24,3 +24,30 @@
 .read-slot.unsure img {
     border-color: #ffc107;
 }
+
+.collection-list {
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.collection-list thead th {
+    position: sticky;
+    top: 0;
+    background: #f8f9fa;
+}
+
+.copies {
+    display: inline-block;
+    min-width: 2em;
+}
+
+/* One monster zone on the field */
+.field-slot {
+    min-height: 150px;
+    border: 2px dashed #c8c8c8;
+    border-radius: 4px;
+}
+
+.field-slot > .card {
+    height: 100%;
+}
