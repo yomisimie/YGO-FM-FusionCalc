@@ -1,10 +1,26 @@
 .fusion {
-    padding: 6px;
+    padding: 6px 56px 6px 6px; /* Leaves room for the summon button */
     margin: 20px;
     border: 1px dotted #337ab7;
     border-radius: 10px;
 }
 
+.fusion.weaker {
+    opacity: 0.65;
+}
+
 .hand-input-group input {
     margin: 2px;
+}
+
+.read-slot input {
+    width: 100%;
+}
+
+.read-slot img {
+    border: 3px solid #28a745;
+}
+
+.read-slot.unsure img {
+    border-color: #ffc107;
 }

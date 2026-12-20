@@ -42,7 +42,7 @@ function createSideCard(card) {
                     </div>
                   </div>`;
 
-    if (card.Type < 20) {
+    if (isMonster(card)) {
         return modelCard;
     } else {
         let notMonsterCard = modelCard.replace(
@@ -54,13 +54,7 @@ function createSideCard(card) {
 }
 
 // Initialize awesomplete
-var cardNameCompletion = new Awesomplete(nameInput, {
-    list: card_db()
-        .get()
-        .map((c) => c.Name), // list is all the cards in the DB
-    autoFirst: true, // The first item in the list is selected
-    filter: Awesomplete.FILTER_STARTSWITH, // case insensitive from start of word
-});
+var cardNameCompletion = createCardSearch(nameInput);
 $("#cardname").on("change", function () {
     cardNameCompletion.select(); // select the currently highlighted item, e.g. if user tabs
     resultsClear();
@@ -73,26 +67,22 @@ $("#cardname").on("awesomplete-selectcomplete", function () {
 
 // Creates a div for each fusion
 function fusesToHTML(fuselist) {
-    return fuselist.map(function (fusion) {
-        var res = `<div class="card border-dark mb-3" style="max-width: 18rem;">
-        <div class="card-body text-dark"><p class="card-text"><strong>Input:</strong> ${fusion.card1.Name}
-        <p class="card-text"><strong>Input:</strong> ${fusion.card2.Name}`;
-        if (fusion.result) {
-            // Equips and Results don't have a result field
-            res += `<p class="card-text"><strong>Result:</strong> ` + fusion.result.Name;
-            res += " (" + fusion.result.Attack + "/" + fusion.result.Defense + ")";
-        }
-        return res + `</div></div>`;
-    });
-}
-
-// Returns the card with a given ID
-function getCardById(id) {
-    var card = card_db({ Id: id }).first();
-    if (!card) {
-        return null;
-    }
-    return card;
+    return fuselist
+        .map(function (fusion) {
+            var res = `<div class="card border-dark mb-3" style="max-width: 18rem;">
+            <div class="card-body text-dark"><p class="card-text"><strong>Input:</strong> ${fusion.card1.Name}
+            <p class="card-text"><strong>Input:</strong> ${fusion.card2.Name}`;
+            if (fusion.result) {
+                // Equips and Results don't have a result field
+                res += `<p class="card-text"><strong>Result:</strong> ` + fusion.result.Name;
+                res += " (" + fusion.result.Attack + "/" + fusion.result.Defense + ")";
+            }
+            if (isGlitchFusion(fusion.card1, fusion.card2)) {
+                res += `<p class="card-text"><span class="badge badge-info" title="Only works because of a bug in the game">Glitch fusion</span>`;
+            }
+            return res + `</div></div>`;
+        })
+        .join("");
 }
 
 function searchByName() {
@@ -100,7 +90,7 @@ function searchByName() {
         searchMessage.innerHTML = createDangerMessage();
         return;
     } else {
-        let card = card_db({ Name: { isnocase: nameInput.value } }).first();
+        let card = getCardByName(nameInput.value);
         if (!card) {
             searchMessage.innerHTML = createDangerMessage(nameInput.value);
             return;
@@ -110,9 +100,10 @@ function searchByName() {
 
             // Get the list of fusions and equips
 
-            var fuses = card.Fusions.map((i) => {
-                return { card1: card, card2: getCardById(i._card2), result: getCardById(i._result) };
+            var fuses = fusionsList[card.Id].map((f) => {
+                return { card1: card, card2: getCardById(f.card), result: getCardById(f.result) };
             });
+            fuses.sort((a, b) => b.result.Attack - a.result.Attack);
             var equips = equipsList[card.Id].map((e) => {
                 return { card1: card, card2: getCardById(e) };
             });
@@ -131,7 +122,7 @@ function searchForResult() {
         searchMessage.innerHTML = createDangerMessage();
         return;
     } else {
-        var card = card_db({ Name: { isnocase: nameInput.value } }).first();
+        var card = getCardByName(nameInput.value);
         if (!card) {
             searchMessage.innerHTML = createDangerMessage(nameInput.value);
             return;

@@ -183,8 +183,18 @@ body {
 }
 .grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
+}
+@media (max-width: 991px) {
+    .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 576px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 .fusion {
     position: relative;
@@ -196,11 +206,16 @@ body {
     transform: translateY(-50%) translateX(-10px);
     cursor: pointer;
     font-size: 2rem;
+    padding: 0;
+    border: 0;
+    background: none;
 }
 .jumbotron .remove {
     position: absolute;
     top: 0;
     right: 0;
+    padding: 0;
+    border: 0;
     background: red;
     border-radius: 100%;
     width: 20px;
@@ -222,6 +237,9 @@ body {
     background: #d1a249;
     margin-top: 0;
     margin-bottom: 0;
+}
+.cardHolder .jumbotron.highlighted {
+    box-shadow: 0 0 0 4px #337ab7;
 }
 .cardHolder .jumbotron .desc {
     padding: 5px;
