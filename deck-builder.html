@@ -79,14 +79,42 @@
                         <span class="panel-kicker">Deck builder</span>
                         <h1 class="panel-title">Your collection</h1>
                     </div>
-                    <div x-cloak class="hint" x-show="collection.length > 0">
-                        <strong x-text="totalCopies"></strong> cards ·
-                        <strong x-text="collection.length"></strong> different
+                    <div class="d-flex align-items-center flex-wrap">
+                        <span x-cloak class="hint mr-3" x-show="collection.length > 0">
+                            <strong x-text="totalCopies"></strong> cards ·
+                            <strong x-text="collection.length"></strong> different
+                        </span>
+                        <button type="button" class="btn btn-quiet" @click="$refs.importFile.click()">
+                            Import
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-quiet ml-2"
+                            :disabled="collection.length === 0"
+                            @click="exportCollection()"
+                        >
+                            Export
+                        </button>
+                        <input
+                            type="file"
+                            accept=".txt,text/plain"
+                            class="d-none"
+                            aria-label="Collection file to import"
+                            x-ref="importFile"
+                            @change="importCollection($event)"
+                        />
                     </div>
                 </div>
+                <p
+                    x-cloak
+                    class="alert alert-info"
+                    role="status"
+                    x-show="fileMessage"
+                    x-text="fileMessage"
+                ></p>
                 <p class="hint">
                     Add the cards you own. They are saved in this browser, so you can come back and change
-                    them later.
+                    them later. Export them to keep a copy or to move them to another browser.
                 </p>
                 <div class="search-row">
                     <input
